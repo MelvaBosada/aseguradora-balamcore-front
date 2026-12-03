@@ -12,6 +12,7 @@ import { EmbeddedCheckoutProvider, EmbeddedCheckout } from "@stripe/react-stripe
  */
 const API = import.meta.env.VITE_API_URL || "/api";
 const STRIPE_KEY = import.meta.env.VITE_STRIPE_KEY;
+const UUID_REF = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 
 const dinero = (n) => Number(n || 0).toLocaleString("es-MX", { style: "currency", currency: "MXN" });
 const fecha = (f) => (f ? new Date(`${String(f).slice(0, 10)}T00:00:00`).toLocaleDateString("es-MX") : "");
@@ -27,7 +28,11 @@ async function llamar(ruta, cuerpo) {
     body: cuerpo ? JSON.stringify(cuerpo) : undefined,
   });
   const d = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(d.message || Object.values(d.errors || {})[0]?.[0] || "No se pudo completar la operación.");
+  if (!r.ok) {
+    const error = new Error(d.message || Object.values(d.errors || {})[0]?.[0] || "No se pudo completar la operación.");
+    error.status = r.status;
+    throw error;
+  }
   return d;
 }
 
@@ -76,8 +81,10 @@ export default function PagoEnLinea() {
   const params = new URLSearchParams(window.location.search);
   const refInicial = params.get("ref");
   const idAseg = params.get("a");
+  const refInvalida = Boolean(refInicial && !UUID_REF.test(refInicial));
 
   const [paso, setPaso] = useState(refInicial ? "resultado" : "buscar"); // buscar | recibos | pago | resultado
+  const [linkInvalido, setLinkInvalido] = useState(refInvalida);
   const [marca, setMarca] = useState({});
   const [logoFalla, setLogoFalla] = useState(false);
   const [poliza, setPoliza] = useState("");
@@ -160,6 +167,7 @@ export default function PagoEnLinea() {
   // ── Paso 4: resultado (consulta hasta que el webhook confirme)
   const irAResultado = (ref) => {
     setRefResultado(ref);
+    setLinkInvalido(false);
     setPaso("resultado");
   };
 
@@ -167,23 +175,28 @@ export default function PagoEnLinea() {
     try {
       setResultado(await llamar(`/pago-en-linea/resultado/${refResultado}`));
     } catch (e) {
-      setError(e.message);
+      if (e.status === 404 || e.status === 410) {
+        setLinkInvalido(true);
+        setError("");
+      } else {
+        setError(e.message);
+      }
     }
   }, [refResultado]);
 
   const terminado = !!resultado && FINALES.includes(resultado.estatus);
 
   useEffect(() => {
-    if (paso !== "resultado" || !refResultado || terminado) return undefined;
+    if (paso !== "resultado" || !refResultado || linkInvalido || terminado) return undefined;
     consultar();
     const t = setInterval(consultar, 4000);
     return () => clearInterval(t);
-  }, [paso, refResultado, terminado, consultar]);
+  }, [paso, refResultado, linkInvalido, terminado, consultar]);
 
   const nuevoPago = () => {
     window.history.replaceState({}, "", window.location.pathname + (idAseg ? `?a=${idAseg}` : ""));
     setPaso("buscar"); setInfo(null); setEndoso(""); setDatos(null); setPago(null);
-    setResultado(null); setRefResultado(null); setError(""); setPoliza("");
+    setResultado(null); setRefResultado(null); setLinkInvalido(false); setError(""); setPoliza("");
   };
 
   const estado = resultado ? ESTADOS_PAGO[resultado.estatus] || ESTADOS_PAGO.pendiente : null;
@@ -449,7 +462,14 @@ export default function PagoEnLinea() {
         {/* ───────── Paso 4: resultado ───────── */}
         {paso === "resultado" && (
           <section className="pl-tarjeta">
-            {!resultado && !error && (
+            {linkInvalido && (
+              <div className="pl-estado error" role="alert">
+                <div className="pl-estado-ic"><IcX size={34} /></div>
+                <h2>Enlace de pago inválido o expirado</h2>
+                <p>Este enlace no es válido o ya expiró. Vuelve a la página de pago e ingresa el número de tu póliza, o solicita un nuevo enlace a tu aseguradora.</p>
+              </div>
+            )}
+            {!resultado && !error && !linkInvalido && (
               <div className="pl-consultando"><div className="pl-spin" /><p className="pl-gris">Consultando su pago…</p></div>
             )}
 

@@ -1,3 +1,4 @@
+import { createElement } from "react";
 import { Route, Navigate } from "react-router-dom";
 import DashboardLayout from "../components/layout/DashboardLayout";
 import AdminHome from "../pages/admin/AdminHome";
@@ -27,15 +28,23 @@ import MetodoPago from "../pages/admin/MetodoPago";
 import HistorialPagos from "../pages/admin/HistorialPagos";
 import Papelera from "../pages/admin/Papelera";
 import Perfil from "../pages/admin/Perfil";
+import FoliosGsea from "../pages/admin/FoliosGsea";
+import usePermisos from "../context/PermisosContext";
 
 
 
 // Atajo: envuelve una página con el guard de su permiso
 const protegida = (permiso, Pagina) => (
   <RutaPermiso permiso={permiso}>
-    <Pagina />
+    {createElement(Pagina)}
   </RutaPermiso>
 );
+
+// gsea.folios no es un módulo del plan: solo se revisa el permiso del rol (igual que en el Sidebar)
+const RutaSoloPermiso = ({ permiso, children }) => {
+  const { tienePermiso } = usePermisos();
+  return tienePermiso(permiso) ? children : <Navigate to="/admin" replace />;
+};
 
 export const AdminRoutes = (
   <>
@@ -72,6 +81,7 @@ export const AdminRoutes = (
       <Route path="reportes"        element={protegida("reportes", Reporte)} />
       <Route path="empleados"       element={protegida("empleados", Empleados)} />
       <Route path="evidencias"      element={protegida("evidencias", Evidencias)} />
+      <Route path="folios-gsea"     element={<RutaSoloPermiso permiso="gsea.folios"><FoliosGsea /></RutaSoloPermiso>} />
     </Route>
   </>
 );

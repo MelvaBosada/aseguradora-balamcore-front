@@ -1,0 +1,45 @@
+REGISTRO DE CAMBIOS FRONTEND - BALAMCORE
+Rama: melva
+
+1. Consentimiento y teléfonos de WhatsApp en clientes
+- Se agregó al alta/edición el consentimiento whatsapp_opt_in y el teléfono whatsapp_telefono.
+- El teléfono acepta solo 10 dígitos y queda deshabilitado sin consentimiento.
+- Los campos se precargan al editar, se envían a la API y aparecen en el detalle del cliente.
+
+2. Página pública de pago en línea
+- Se mantiene la búsqueda manual de póliza según el contrato vigente del backend.
+- Se valida el formato de la referencia ref y se muestra un mensaje si es inválida o expiró.
+- No se agregó lectura de parámetros de precarga no acordados.
+
+3. PDFs de evaluaciones e indemnizaciones
+- La vista previa y descarga solicitan PDFs al backend usando Bearer token.
+- Se retiró la generación local con EvaluacionDocumento, IndemnizacionDocumento y usePDFExport en esas pantallas.
+- La vista previa usa PDF.js para evitar los controles y laterales oscuros del visor nativo.
+- Se liberan las URLs temporales al cerrar la vista previa o completar la descarga.
+- El PDF de indemnización se genera en el servidor; React no construye un documento con la cuenta bancaria completa.
+
+4. Consulta de folios G-SEA
+- Se agregó la entrada Folios G-SEA en Catálogos, visible con el permiso gsea.folios, y su ruta protegida.
+- La pantalla consulta GET /api/folios mediante el cliente autenticado existente.
+- Incluye búsqueda, filtro por semáforo, paginación, detalle y mensajes para errores 403/502/503.
+- No se agregaron credenciales de G-SEA al frontend.
+
+5. Gestión de API keys externas en Super Admin
+- Se agregó la sección API keys para listar, crear y revocar credenciales.
+- El formulario gestiona nombre, listados permitidos, aseguradora para pólizas y vigencia opcional.
+- La key completa se muestra una sola vez en memoria y ofrece acción para copiarla; no se guarda en localStorage ni se registra en consola.
+- La revocación requiere confirmación y solo se ofrece para keys activas.
+
+6. Sesión y permisos
+- Se evitó la consulta periódica de permisos de rol para usuarios Super Admin.
+- El cierre de sesión registra un error del servidor si falla y conserva la limpieza local de sesión.
+- Se ajustó la creación de elementos protegidos por permiso para que ESLint reconozca su uso.
+
+VALIDACIÓN
+- npm run build: aprobado.
+- ESLint enfocado en los cambios: aprobado salvo advertencias/errores preexistentes documentados durante la implementación.
+- git diff --check: aprobado.
+
+NOTAS DE DESPLIEGUE
+- Los endpoints protegidos requieren el backend actualizado y los permisos configurados.
+- No publicar archivos .env ni secretos en Vercel o en el repositorio.
