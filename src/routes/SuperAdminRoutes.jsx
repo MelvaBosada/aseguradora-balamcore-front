@@ -7,6 +7,7 @@ import SAModulos from "../pages/super_admin/pages/modulos/SAModulos";
 import SAUsuarios from "../pages/super_admin/pages/usuarios/SAUsuarios";
 import SASuscripciones from "../pages/super_admin/pages/suscripciones/SASuscripciones";
 import SASoporte from "../pages/super_admin/pages/soporte/SASoporte";
+import SAApiKeys from "../pages/super_admin/pages/apiKeys/SAApiKeys";
 
 <Route path="soporte" element={<SASoporte />} />
 
@@ -39,6 +40,7 @@ export const SuperAdminRoutes = (
     <Route path="usuarios" element={<SAUsuarios />} />
     <Route path="suscripciones" element={<SASuscripciones />} />
     <Route path="soporte" element={<SASoporte />} />
+    <Route path="api-keys" element={<SAApiKeys />} />
    
   </Route>
 );

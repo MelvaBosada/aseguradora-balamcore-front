@@ -1,5 +1,5 @@
 // pages/admin/Evaluaciones.jsx
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import "../../css/Clientes.css";
@@ -18,8 +18,7 @@ import WarningAmberIcon from "@mui/icons-material/WarningAmber";
 import PrimaryButton from "../../components/PrimaryButton";
 import TablaForm from "../../components/TablaForm";
 import Paginacion from "../../components/Paginacion";
-import EvaluacionDocumento from "../../components/EvaluacionDocumento";
-import usePDFExport from "../../components/usePDFExport";
+import PdfViewer from "../../components/PdfViewer";
 import "../../css/PolizasVencer.css";
 import DescargarModal from "../../components/DescargarModal";
 import { tienePermiso } from "../../utils/permisos";
@@ -71,7 +70,11 @@ const Evaluaciones = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(5);
   const [totalPages, setTotalPages] = useState(1);
-  const [modalData, setModalData] = useState(null);
+  const [urlPdf, setUrlPdf] = useState(null);
+  const [idPdf, setIdPdf] = useState(null);
+  const [modalPdfAbierto, setModalPdfAbierto] = useState(false);
+  const [cargandoPdf, setCargandoPdf] = useState(false);
+  const solicitudPdf = useRef(null);
   const [showDescarga, setShowDescarga] = useState(false);
 
   // Aviso con el diseño del sistema
@@ -82,23 +85,16 @@ const Evaluaciones = () => {
     setAviso({ tipo, titulo, mensaje });
   }, []);
 
-  const { printRef, snack, setSnack, handleDescargar } = usePDFExport(
-    modalData ? `Evaluacion_${modalData.nEvaluacion || modalData.id}` : "Evaluacion"
-  );
-
-  // El hook avisa con "snack": se convierte en el aviso del sistema
-  useEffect(() => {
-    if (!snack) return;
-    setSnack(false);
-    mostrarAviso("exito", "PDF descargado", "El PDF se descargó correctamente.");
-  }, [snack, setSnack, mostrarAviso]);
-
   // Los avisos de éxito se cierran solos
   useEffect(() => {
     if (aviso?.tipo !== "exito") return;
     const t = setTimeout(() => setAviso(null), AVISO_EXITO_MS);
     return () => clearTimeout(t);
   }, [aviso]);
+
+  useEffect(() => () => {
+    if (urlPdf) URL.revokeObjectURL(urlPdf);
+  }, [urlPdf]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -136,17 +132,6 @@ const Evaluaciones = () => {
     }
   }, [puedeAutorizar, mostrarAviso]);
 
-  const cargarDetalleEvaluacion = async (id) => {
-    try {
-      const response = await axios.get(`${API_URL}/evaluaciones/${id}`, authHeaders());
-      return response.data;
-    } catch (error) {
-      console.error("Error:", error);
-      mostrarAviso("error", "No se pudo abrir la evaluación", mensajeError(error, "No se pudo cargar el detalle de la evaluación."));
-      return null;
-    }
-  };
-
   useEffect(() => {
     cargarEvaluaciones();
   }, [cargarEvaluaciones]);
@@ -155,9 +140,77 @@ const Evaluaciones = () => {
     cargarPendientes();
   }, [cargarPendientes]);
 
+  const leerErrorPDF = async (response) => {
+    const data = await response.json().catch(() => ({}));
+    const detalle = data.errors ? Object.values(data.errors).flat().join("\n") : null;
+    return detalle || data.message || `No se pudo generar el PDF (HTTP ${response.status}).`;
+  };
+
+  const solicitarPDF = async (id, inline = false, signal) => {
+    const response = await fetch(`${API_URL}/evaluaciones/${id}/pdf${inline ? "?ver=1" : ""}`, {
+      headers: {
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
+        Accept: "application/pdf",
+      },
+      signal,
+    });
+    if (!response.ok) throw new Error(await leerErrorPDF(response));
+    return URL.createObjectURL(await response.blob());
+  };
+
+  const cerrarModalPDF = () => {
+    solicitudPdf.current?.abort();
+    solicitudPdf.current = null;
+    setCargandoPdf(false);
+    setModalPdfAbierto(false);
+    setUrlPdf(null);
+    setIdPdf(null);
+  };
+
   const handleVerPDF = async (fila) => {
-    const detalle = await cargarDetalleEvaluacion(fila.id);
-    if (detalle) setModalData(detalle);
+    solicitudPdf.current?.abort();
+    const controller = new AbortController();
+    solicitudPdf.current = controller;
+    setModalPdfAbierto(true);
+    setCargandoPdf(true);
+    setUrlPdf(null);
+    setIdPdf(fila.id);
+    try {
+      const url = await solicitarPDF(fila.id, true, controller.signal);
+      if (controller.signal.aborted) {
+        URL.revokeObjectURL(url);
+        return;
+      }
+      setUrlPdf(url);
+    } catch (error) {
+      if (controller.signal.aborted) return;
+      if (error.name !== "AbortError") {
+        console.error("Error al abrir PDF de evaluación:", error);
+        setModalPdfAbierto(false);
+        mostrarAviso("error", "No se pudo abrir el PDF", error.message || SIN_CONEXION);
+      }
+    } finally {
+      if (solicitudPdf.current === controller) {
+        solicitudPdf.current = null;
+        setCargandoPdf(false);
+      }
+    }
+  };
+
+  const handleDescargarPDF = async () => {
+    try {
+      const url = await solicitarPDF(idPdf);
+      const enlace = document.createElement("a");
+      enlace.href = url;
+      enlace.download = `Evaluacion-EV-${String(idPdf).padStart(6, "0")}.pdf`;
+      document.body.appendChild(enlace);
+      enlace.click();
+      enlace.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    } catch (error) {
+      console.error("Error al descargar PDF de evaluación:", error);
+      mostrarAviso("error", "No se pudo descargar el PDF", error.message || SIN_CONEXION);
+    }
   };
 
   const irAlExpediente = (idSiniestro, tab) => navigate(`/admin/siniestros/${idSiniestro}?tab=${tab}`);
@@ -293,19 +346,21 @@ const Evaluaciones = () => {
       )}
 
       {/* MODAL: Ver PDF */}
-      {modalData && (
-        <div className="ipdf-modal-overlay" onClick={() => setModalData(null)}>
+      {modalPdfAbierto && (
+        <div className="ipdf-modal-overlay" onClick={cerrarModalPDF}>
           <div className="ipdf-modal" onClick={(e) => e.stopPropagation()}>
             <div className="ipdf-toolbar">
-              <button className="ipdf-back" onClick={() => setModalData(null)}>
+              <button className="ipdf-back" onClick={cerrarModalPDF}>
                 <CloseIcon fontSize="small" /> Cerrar
               </button>
-              <button className="ipdf-download" onClick={handleDescargar}>
+              <button className="ipdf-download" onClick={handleDescargarPDF} disabled={!urlPdf || cargandoPdf}>
                 <DownloadIcon fontSize="small" /> Descargar PDF
               </button>
             </div>
             <div className="ipdf-wrapper">
-              <EvaluacionDocumento data={modalData} printRef={printRef} />
+              {urlPdf
+                ? <PdfViewer key={urlPdf} fileUrl={urlPdf} title="Evaluación" />
+                : <div className="text-center py-5">{cargandoPdf ? "Cargando PDF..." : "No se pudo cargar el PDF."}</div>}
             </div>
           </div>
         </div>

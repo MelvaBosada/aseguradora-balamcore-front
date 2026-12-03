@@ -12,6 +12,7 @@ const NAV_ITEMS = [
   { to: "/superadmin/modulos",      icon: "⊞", label: "Módulos"      }, 
   { to: "/superadmin/usuarios",       icon: "◉", label: "Usuarios"       }, 
    { to: "/superadmin/soporte",       icon: "☎", label: "Soporte"       }, 
+  { to: "/superadmin/api-keys",      icon: "⌘", label: "API keys"      },
 ];
 
 export default function SuperAdminLayout() {
@@ -46,7 +47,9 @@ export default function SuperAdminLayout() {
       await axios.post("/api/logout", {}, {
         headers: { Authorization: `Bearer ${token}` },
       });
-    } catch (_) {}
+    } catch (error) {
+      console.error("No se pudo cerrar la sesión en el servidor:", error.message);
+    }
     localStorage.clear();
     navigate("/login");
   };
