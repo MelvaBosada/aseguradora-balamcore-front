@@ -1,5 +1,6 @@
 import { useState } from "react";
 import Modal, { PieAcciones } from "./Modal";
+import useAccionAsync from "../../hooks/useAccionAsync";
 import { api, dinero, mensajeError } from "../../services/siniestroApi";
 
 const hoy = () => new Date().toISOString().slice(0, 10);
@@ -16,11 +17,6 @@ export function ConfirmarPagoModal({ indemnizacion, onClose, onHecho }) {
   const [error, setError] = useState("");
   const [ocupado, setOcupado] = useState(false);
 
-  if (!indemnizacion) return null;
-
-  const necesitaCuenta = ["transferencia", "deposito"].includes(f.forma_pago);
-  const cambiar = (e) => setF({ ...f, [e.target.name]: e.target.value });
-
   const guardar = async () => {
     setOcupado(true);
     setError("");
@@ -34,13 +30,21 @@ export function ConfirmarPagoModal({ indemnizacion, onClose, onHecho }) {
     }
   };
 
+  // Si tarda más de 2 s sale el loader de letras de BalamCore
+  const [guardarAsync, enviando] = useAccionAsync(guardar);
+
+  if (!indemnizacion) return null;
+
+  const necesitaCuenta = ["transferencia", "deposito"].includes(f.forma_pago);
+  const cambiar = (e) => setF({ ...f, [e.target.name]: e.target.value });
+
   return (
     <Modal
       open
       titulo="Confirmar datos de pago"
       subtitulo={`${indemnizacion.numero_siniestro || ""} · ${dinero(indemnizacion.monto_aprobado)}`}
       onClose={onClose}
-      pie={<PieAcciones onCancelar={onClose} onConfirmar={guardar} ocupado={ocupado} textoConfirmar="Confirmar" />}
+      pie={<PieAcciones onCancelar={onClose} onConfirmar={guardarAsync} ocupado={ocupado || enviando} textoConfirmar="Confirmar" />}
     >
       {error && <div className="sd-alerta error">{error}</div>}
       <div className="sd-form-grid">
@@ -84,8 +88,6 @@ export function RegistrarPagoModal({ indemnizacion, onClose, onHecho }) {
   const [error, setError] = useState("");
   const [ocupado, setOcupado] = useState(false);
 
-  if (!indemnizacion) return null;
-
   const guardar = async () => {
     setOcupado(true);
     setError("");
@@ -99,13 +101,18 @@ export function RegistrarPagoModal({ indemnizacion, onClose, onHecho }) {
     }
   };
 
+  // Si tarda más de 2 s sale el loader de letras de BalamCore
+  const [guardarAsync, enviando] = useAccionAsync(guardar);
+
+  if (!indemnizacion) return null;
+
   return (
     <Modal
       open
       titulo="Registrar pago"
       subtitulo={`${indemnizacion.numero_siniestro || ""} · ${dinero(indemnizacion.monto_aprobado)}`}
       onClose={onClose}
-      pie={<PieAcciones onCancelar={onClose} onConfirmar={guardar} ocupado={ocupado} textoConfirmar="Registrar pago" />}
+      pie={<PieAcciones onCancelar={onClose} onConfirmar={guardarAsync} ocupado={ocupado || enviando} textoConfirmar="Registrar pago" />}
     >
       {error && <div className="sd-alerta error">{error}</div>}
       <div className="sd-alerta info">
@@ -131,8 +138,6 @@ export function CancelarIndemnizacionModal({ indemnizacion, onClose, onHecho }) 
   const [error, setError] = useState("");
   const [ocupado, setOcupado] = useState(false);
 
-  if (!indemnizacion) return null;
-
   const guardar = async () => {
     setOcupado(true);
     setError("");
@@ -146,13 +151,18 @@ export function CancelarIndemnizacionModal({ indemnizacion, onClose, onHecho }) 
     }
   };
 
+  // Si tarda más de 2 s sale el loader de letras de BalamCore
+  const [guardarAsync, enviando] = useAccionAsync(guardar);
+
+  if (!indemnizacion) return null;
+
   return (
     <Modal
       open
       titulo="Cancelar indemnización"
       subtitulo={`${indemnizacion.numero_siniestro || ""} · ${dinero(indemnizacion.monto_aprobado)}`}
       onClose={onClose}
-      pie={<PieAcciones onCancelar={onClose} onConfirmar={guardar} ocupado={ocupado} textoConfirmar="Cancelar indemnización" peligro />}
+      pie={<PieAcciones onCancelar={onClose} onConfirmar={guardarAsync} ocupado={ocupado || enviando} textoConfirmar="Cancelar indemnización" peligro />}
     >
       {error && <div className="sd-alerta error">{error}</div>}
       <div className="sd-form-grid">

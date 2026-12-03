@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import "../../css/SiniestroDetalle.css";
 import SelectBalam from "../SelectBalam";
+import useAccionAsync from "../../hooks/useAccionAsync";
 import { api, mensajeError } from "../../services/siniestroApi";
 
 const textoCasos = (n) => `${n} ${n === 1 ? "caso" : "casos"}`;
@@ -51,12 +52,16 @@ export default function AsignarAjustadorModal({ open, siniestro, ajustadores = [
     }
   };
 
+  // Si tarda más de 2 s sale el loader de letras de BalamCore
+  const [confirmarAsync, enviando] = useAccionAsync(confirmar);
+  const bloqueado = ocupado || enviando;
+
   if (!open || !siniestro) return null;
 
   return (
     <div
       className="balam-overlay"
-      onMouseDown={(e) => e.target === e.currentTarget && !ocupado && onClose()}
+      onMouseDown={(e) => e.target === e.currentTarget && !bloqueado && onClose()}
     >
       <div className="balam-modal">
         <div className="balam-header">
@@ -86,7 +91,7 @@ export default function AsignarAjustadorModal({ open, siniestro, ajustadores = [
               options={opciones}
               placeholder="Selecciona un ajustador…"
               buscable
-              disabled={ocupado}
+              disabled={bloqueado}
               onChange={(e) => setIdEmpleado(e.target.value)}
             />
           </div>
@@ -98,18 +103,18 @@ export default function AsignarAjustadorModal({ open, siniestro, ajustadores = [
               rows={3}
               maxLength={255}
               value={motivo}
-              disabled={ocupado}
+              disabled={bloqueado}
               onChange={(e) => setMotivo(e.target.value)}
             />
           </div>
         </div>
 
         <div className="balam-footer">
-          <button type="button" className="balam-btn cancel" onClick={onClose} disabled={ocupado}>
+          <button type="button" className="balam-btn cancel" onClick={onClose} disabled={bloqueado}>
             Cancelar
           </button>
-          <button type="button" className="balam-btn save" onClick={confirmar} disabled={ocupado}>
-            {ocupado ? "Procesando…" : "Confirmar"}
+          <button type="button" className="balam-btn save" onClick={confirmarAsync} disabled={bloqueado}>
+            {bloqueado ? "Procesando…" : "Confirmar"}
           </button>
         </div>
       </div>

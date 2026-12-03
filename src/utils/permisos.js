@@ -1,27 +1,35 @@
-// Permisos del usuario. El login (POST /login) devuelve "permisos" (lista de claves) y "usuario".
-// AJUSTA las dos claves de localStorage si tu app las guarda con otro nombre.
-const CLAVE_PERMISOS = "permisos";
-const CLAVE_USUARIO = "usuario";
+const CLAVES_PERMISOS = ["permisos", "permissions", "permisos_usuario"];
+const CLAVES_USUARIO = ["usuario", "user", "usuario_actual"];
 
-const leer = (clave, defecto) => {
-  try {
-    const raw = localStorage.getItem(clave);
-    return raw ? JSON.parse(raw) : defecto;
-  } catch {
-    return defecto;
+const leer = (claves, defecto) => {
+  for (const clave of claves) {
+    try {
+      const raw = localStorage.getItem(clave);
+      if (raw) return JSON.parse(raw);
+    } catch {
+      /* intenta la siguiente clave */
+    }
   }
+  return defecto;
 };
 
-export const obtenerUsuario = () => leer(CLAVE_USUARIO, {}) || {};
+export const obtenerUsuario = () => leer(CLAVES_USUARIO, {}) || {};
 
-export const tienePermiso = (clave) => {
-  if (obtenerUsuario().es_superadmin) return true;
-  const lista = leer(CLAVE_PERMISOS, []);
-  return Array.isArray(lista) && lista.includes(clave);
+// Normaliza: ["a.b"] o [{name:"a.b"}] o [{clave:"a.b"}] -> ["a.b"]
+const listaPermisos = () => {
+  const usuario = obtenerUsuario();
+  const cruda = leer(CLAVES_PERMISOS, usuario.permisos || []);
+  if (!Array.isArray(cruda)) return [];
+  return cruda.map((p) => (typeof p === "string" ? p : p?.clave || p?.name || p?.nombre)).filter(Boolean);
 };
 
-// Mismos niveles y permisos que EvaluacionService::puedeAutorizar en el backend.
-// El backend decide siempre; esto solo evita mostrar botones que darían 403.
+const esSuperadmin = () => {
+  const u = obtenerUsuario();
+  return !!(u.es_superadmin || u.rol === "superadmin" || u.rol?.slug === "superadmin");
+};
+
+export const tienePermiso = (clave) => esSuperadmin() || listaPermisos().includes(clave);
+
 export const puedeAutorizarNivel = (nivel) => {
   switch (nivel) {
     case "supervisor":

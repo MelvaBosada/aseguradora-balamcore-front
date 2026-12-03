@@ -205,7 +205,9 @@ const CAMPOS_CLIENTE = [
   { label: "CURP", name: "curp_cliente", type: "text", seccion: "Información del Cliente", readOnly: true },
 ];
 
-// Datos que solo sirven para mostrar el formulario: nunca se envían al servidor
+// Datos que solo sirven para mostrar el formulario (o que decide el servidor): nunca se envían.
+//  - id_poliza: el vínculo con una póliza lo maneja el módulo de Pólizas al asegurar el bien.
+//  - id_aseguradora: sale del usuario que inicia sesión, no del formulario.
 const CLAVES_SOLO_FORMULARIO = [
   "foto",
   "foto_url",
@@ -215,6 +217,9 @@ const CLAVES_SOLO_FORMULARIO = [
   "telefono_cliente",
   "domicilio_cliente",
   "curp_cliente",
+  "id",
+  "id_poliza",
+  "id_aseguradora",
 ];
 
 const DATOS_CLIENTE_VACIOS = {
@@ -226,11 +231,10 @@ const DATOS_CLIENTE_VACIOS = {
   curp_cliente: "",
 };
 
+// Un bien nuevo NO lleva póliza ni aseguradora: el servidor los asigna.
 const FORM_VACIO = {
   rfc_buscar: "",
   ...DATOS_CLIENTE_VACIOS,
-  id_aseguradora: 1,
-  id_poliza: 1,
   tipo: "vehiculo",
   marca: "",
   modelo: "",

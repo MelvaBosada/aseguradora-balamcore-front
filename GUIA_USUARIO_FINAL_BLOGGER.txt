@@ -1,0 +1,324 @@
+GUÍA DE USO PARA SOPORTE DE BALAMCORE
+Documento generado a partir del frontend. Solo describe textos y comportamientos confirmados en la interfaz.
+
+REGLAS GENERALES DE ACCESO
+
+1. Las pantallas administrativas requieren una sesión iniciada. Sin sesión, el usuario vuelve a la pantalla pública.
+2. Los módulos del menú aparecen cuando coinciden el permiso del rol y el módulo del plan. Si una pantalla protegida no tiene permiso, vuelve a “Panel Principal”; no se muestra un mensaje específico.
+3. Las acciones de creación pueden quedar bloqueadas por un plan vencido o por los límites configurados. El texto exacto de bloqueo que devuelve el servidor es NO CONFIRMADO en el frontend.
+4. Los formularios muestran “Cancelar” y un botón de guardado o acción. Mientras se procesa una acción, el botón puede mostrar “Procesando...”.
+5. Las descargas de listados abren “Descargar listado...” y ofrecen “PDF”, “Excel” y “CSV”. La ventana indica “Elige el formato y revisa la vista previa antes de descargar.” y contiene “Vista previa”, “Cancelar” y “Descargar PDF”, “Descargar Excel” o “Descargar CSV”.
+6. Si no hay filas, la tabla muestra “No se encontraron registros”. Si una exportación no tiene filas, muestra “No hay registros para exportar con los filtros actuales.”
+
+CLIENTES
+
+1. Menú y ruta: “Clientes” dentro de “Catálogos”; /admin/clientes.
+2. Permiso/módulo: permiso y módulo “clientes”.
+3. Al entrar: título “Clientes”; buscador “Buscar cliente...”; filtro “Todos”, “Activo”, “Inactivo”, “Suspendido”; tabla “RFC”, “Nombre”, “Teléfono”, “Correo”, “Ocupación”, “Estatus”, “Acciones”; paginación; acciones de ver, editar, eliminar y “Descargar”.
+4. Alta: seleccionar la acción de agregar, completar el formulario y pulsar “Agregar cliente”. Edición: seleccionar editar, modificar y pulsar “Guardar cambios”. La ventana también tiene “Cancelar”.
+5. Formulario:
+   - Datos personales: “Nombre” obligatorio; “Apellido” obligatorio; “Fecha de nacimiento” obligatoria y de fecha; “Género” obligatorio: “Masculino”, “Femenino” u “Otro”; “Estado civil” obligatorio: “Soltero”, “Casado”, “Divorciado”, “Viudo” u “Union libre”; “Nacionalidad” (inicia como “Mexicana”); “CURP” obligatorio; “RFC” obligatorio; “Tipo identificación” obligatorio: “Ine”, “Pasaporte”, “Cedula profesional” o “Licencia”; “No. identificación” obligatorio.
+   - Contacto: “Teléfono” obligatorio; “Teléfono alternativo”; “Correo” obligatorio, tipo correo.
+   - Domicilio: “Domicilio”, “Municipio”, “Estado” y “Código postal”, todos obligatorios.
+   - Información adicional: “Ocupación” obligatoria; “Estatus”: “Activo”, “Inactivo” o “Suspendido”.
+   - Los campos de texto usan placeholders “Ingresa nombre”, “Ingresa apellido”, etc. El campo de fecha no muestra placeholder.
+   - Validaciones de formato específicas para RFC, CURP, teléfonos y código postal: NO CONFIRMADO en el frontend; el servidor puede devolver el detalle.
+6. Eliminación: seleccionar eliminar; aparece “Eliminar cliente”, “¿Deseas eliminar este cliente del sistema?” y “Esta acción no se puede deshacer.”; pulsar “Sí, eliminar” o “Cancelar”.
+7. Mensajes confirmados: “Faltan campos requeridos”; “No se pudo guardar”; “Error al guardar cliente.”; “Cliente eliminado”; “El cliente se eliminó correctamente.”; “No se pudo eliminar”; “Error al eliminar cliente.”; “No hay conexión con el servidor.”
+
+BIENES
+
+1. Menú y ruta: “Bienes” dentro de “Catálogos”; /admin/bienes.
+2. Permiso/módulo: permiso y módulo “bienes”.
+3. Al entrar: título “Bienes asegurados”; buscador “Buscar por bien, cliente o RFC...”; filtro de tipo “Todos” y los tipos disponibles; tabla con fotografía, cliente, tipo, descripción, valor, riesgo y estado; acciones de ver, editar, eliminar y “Descargar”.
+4. Alta o edición: pulsar “Nuevo bien”, buscar al cliente por “RFC del Cliente”, completar el bien y pulsar “Registrar bien” o “Guardar cambios”; “Cancelar” cierra el formulario.
+5. Formulario:
+   - Búsqueda Cliente: “RFC del Cliente”.
+   - Información del cliente, solo lectura: “Nombre del cliente”, “Correo”, “Teléfono”, “Domicilio”, “CURP”.
+   - Datos del bien: “Tipo de Bien”: “Vehículo”, “Inmueble”, “Electrónico”, “Maquinaria” u “Otro” según catálogo; “Descripción”; “Marca”; “Modelo”; “# de Serie”; “Valor Estimado” numérico; “Fecha Adquisición” de fecha; “Nivel de Riesgo”: “Bajo”, “Medio”, “Alto”, “Muy alto”; “Estado Físico”: “Excelente”, “Bueno”, “Regular”, “Malo”.
+   - Datos de compra: “Número de Factura”; “Proveedor”.
+   - Según el tipo se muestran características adicionales. Vehículo: “Tipo Vehículo”, “Año”, “Color”, “Placas”, “Número Motor”, “VIN”, “Combustible”, “Uso Vehículo”. Inmueble: “Tipo Inmueble”, “Uso Inmueble”, “Colonia”, “Núm. Exterior”, “Núm. Interior”, “Metros Cuadrados”, “Núm. Pisos”, “Construcción”, “Año Construcción”, “Número Escritura”, “Ubicación”. Electrónico: “Tipo Electrónico”, “Número IMEI”, “Color Electrónico”. Maquinaria: “Tipo Maquinaria”, “Uso Maquinaria”, “Ubicación Operación”.
+   - Foto: “Fotografía del bien (máx. 2 MB)” al crear o “Reemplazar fotografía (opcional, máx. 2 MB)” al editar.
+   - Obligatorios, formatos y validaciones específicas: NO CONFIRMADO en el frontend. El límite visible de fotografía es 2 MB.
+6. Eliminación: “Eliminar bien”, “¿Deseas eliminar este registro?”, “Esta acción no se puede deshacer.”, “Sí, eliminar” o “Cancelar”.
+7. Mensajes confirmados: “No se pudieron cargar los bienes”; “No hay conexión con el servidor.”; “No se pudo guardar”; “No se pudo eliminar”; “Bien eliminado”; “El bien se eliminó correctamente.”. Si se alcanza el límite de bienes por cliente, el bloqueo y texto exactos son NO CONFIRMADOS.
+
+PÓLIZAS
+
+1. Menú y ruta: “Pólizas” dentro de “Operaciones”; /admin/polizas.
+2. Permiso/módulo: permiso y módulo “polizas”.
+3. Al entrar: título “Pólizas”; buscador “Buscar número de póliza...”; filtro “Todos”, “Activa”, “Vencida”, “Cancelada”, “Suspendida”, “En renovación”; tabla “N° Póliza”, “Cliente”, “Estatus”, “Endoso”, “Acciones”; acciones “Ver detalle”, “Coberturas”, “Agregar endoso”, “Cancelar póliza” y “Descargar póliza”; botón “Descargar” y “Nueva póliza”.
+4. Alta: pulsar “Nueva póliza”. El modal se titula “Agregar nueva póliza” y dice “Ingresa el RFC del cliente, el ramo, los bienes y las coberturas”. Completar y pulsar “Agregar póliza”. Edición: “Editar póliza”, “Una póliza emitida solo cambia con un endoso” y “Guardar cambios”.
+5. Formulario y flujo:
+   1) “RFC del Cliente”. Al buscar se muestran, solo lectura, “Nombre del cliente”, “Correo”, “Teléfono”, “Domicilio” y “CURP”.
+   2) Datos: “N° PÓLIZA” (en alta: “Se asigna automáticamente al guardar”); en edición “FECHA DE EMISIÓN” y “EMITIDA POR”; “RAMO” obligatorio: “Autos”, “Hogar”, “Empresarial”, “Responsabilidad civil”, “Vida”, “Gastos médicos” u “Otro”. En edición aparece “RAMO (no se puede cambiar)”.
+   3) “FECHA DE INICIO” obligatoria; “FECHA DE FIN” obligatoria; “SUMA ASEGURADA” numérica obligatoria; “PRIMA NETA” numérica obligatoria; “DERECHO DE PÓLIZA” numérico obligatorio; “IVA (lo calcula el sistema)” solo lectura; “PRIMA TOTAL” solo lectura; “FORMA DE PAGO” obligatoria: “Contado”, “Mensual”, “Trimestral”, “Semestral” o “Anual”; si corresponde, “DÍA DE PAGO”; en edición “FECHA DEL PRIMER PAGO” y “SIGUIENTE PAGO”, solo lectura; “OBSERVACIONES”.
+   4) Si el ramo requiere bienes aparece “BIENES DEL CLIENTE A ASEGURAR”, con selección, “Valor asegurado del bien:” y un resumen “bien(es) seleccionado(s) · valor total”.
+   5) Aparece “ASIGNACIÓN DE COBERTURAS”. Se debe seleccionar manualmente; “Ninguna cobertura se asigna automáticamente.” Si no hay opciones: “No hay coberturas activas para este ramo. Créalas en el módulo Coberturas.”
+   6) Aparece “RESUMEN DE LA PÓLIZA”, con ramo, vigencia, suma asegurada, prima neta, derecho de póliza, subtotal, IVA, prima total, forma de pago, día de pago y coberturas.
+   7) Documento: “SUBIR DOCUMENTO (PDF)” o “REEMPLAZAR DOCUMENTO (PDF)”, “Solo archivos PDF · Tamaño máximo: 5 MB” (el valor exacto del máximo puede variar por configuración; NO CONFIRMADO si no se carga el dato), y “Ver PDF” para el documento actual.
+   8) Endoso: “¿TIENE ENDOSO?” o “¿AGREGAR UN ENDOSO?”, opciones “No tiene endoso”/“Sí tiene endoso” o “No agregar endoso”/“Sí, agregar endoso”; “EL ENDOSO ENTRA EN VIGOR EL”, “N° DE ENDOSO”, “Describe qué cambio se hizo a la póliza”. En edición el endoso es necesario para cambiar suma asegurada, vigencia, prima, forma de pago, bienes o coberturas.
+6. Cancelación: pulsar “Cancelar póliza”; aparece “Cancelar póliza”, “Motivo de la cancelación (obligatorio)”, “Cancelar” y “Confirmar” (el texto exacto del botón de confirmación es NO CONFIRMADO); mínimo 5 caracteres.
+7. Mensajes: “Póliza creada”; “La póliza se creó con el N° ...”; “Póliza cancelada”; “La póliza se canceló correctamente.”; “Faltan datos”; “Falta el motivo”; “Escribe el motivo de la cancelación (mínimo 5 caracteres).”; “No se puede agregar endoso”; “No se pudo abrir el documento”; “No se pudo descargar la póliza”; “No se pudo guardar”; “Error al guardar la póliza.”.
+8. Descarga de póliza: “Descargar póliza” abre el documento individual. La exportación del listado usa “Descargar”, vista previa y formatos PDF, Excel o CSV.
+
+SINIESTROS
+
+1. Menú y ruta: “Siniestros” dentro de “Operaciones”; /admin/siniestros.
+2. Permiso/módulo: permiso y módulo “siniestros”.
+3. Al entrar: título “Siniestros”; buscador “Buscar número de siniestro...”; filtro “Todos”, “Abierto”, “Documentación pendiente”, “En proceso”, “Evaluación”, “Dictaminado”, “Autorizado”, “En proceso de pago”, “Pagado”, “Rechazado”, “Cancelado”, “Cerrado”, “Reabierto”; botones “Descargar” y “Nuevo siniestro”; tabla con “N° Siniestro”, “Tipo”, “Cliente”, “Ajustador”, “Estatus”, “Prioridad”.
+4. Alta: “Nuevo siniestro”; modal “Agregar nuevo siniestro”, “Ingresa el RFC del cliente y los datos del siniestro”; pulsar “Agregar siniestro”. Edición: “Editar siniestro”, “Modifica los datos del siniestro”, “Guardar cambios”.
+5. Campos: “RFC del Cliente”; “Nombre del cliente” solo lectura; “Póliza” obligatoria; “Reporte” obligatorio; “Tipo de Siniestro” obligatorio: “Robo”, “Accidente”, “Incendio”, “Inundacion”, “Responsabilidad civil”, “Fallecimiento”, “Invalidez” u “Otro”; “Prioridad” obligatoria: “Baja”, “Media”, “Alta” u “Urgente”; “Reserva / Estimado (Puede ser 0)” obligatorio y numérico; “Ubicación del siniestro”; “Coordenadas (se llenan solas, lat, lng)”; “Ajustador asignado (opcional)”.
+6. Acciones: “Expediente” abre el caso; “Editar”; “Eliminar”; si el permiso adicional existe, “Asignar Ajustador” o “Reasignar Ajustador”; “Descargar” exporta el listado.
+7. Eliminación: “Eliminar siniestro”, “¿Deseas eliminar este siniestro del sistema?”, “Esta acción no se puede deshacer.”, “Cancelar” o “Sí, eliminar”.
+8. Mensajes confirmados: “Faltan datos”; “Debes seleccionar un reporte.”; “Selecciona el tipo de siniestro.”; “Selecciona la prioridad del siniestro.”; “Debes ingresar el monto reclamado.”; “No hay conexión con el servidor.”. Si se alcanza el límite mensual de siniestros, el mensaje exacto es NO CONFIRMADO.
+
+EXPEDIENTE DE SINIESTRO
+
+1. Ruta: /admin/siniestros/:id. No aparece como elemento independiente del menú.
+2. Permiso/módulo: “siniestros”.
+3. Al entrar se ve el expediente con pestañas “Datos”, “Documentos”, “Evidencias”, “Evaluación” e “Indemnización”; indicadores “Ajustador”, “Documentos” e “Indemnización”; botón de regreso “Siniestros”.
+4. En “Datos” se muestran “Datos del siniestro” y “Asegurado y póliza”, con “Tipo”, “Prioridad”, “Monto reclamado”, “Ubicación del siniestro” y “Coordenadas”.
+5. En “Documentos” se administran “Documentos requeridos”; columnas “Documento”, “Estado”, “Fecha límite” y “Archivo”. Alta de documento: “Nombre del documento”, “Descripción (opcional)”, “Plazo en días (vacío = el de la aseguradora)”, “Obligatorio para evaluar”; eliminar pide “¿Eliminar este documento?”.
+6. En “Evidencias” se ven “Evidencias (fotos, videos y audios del hecho)”, con “Archivo”, “Tipo”, “Estatus” y “Subida”.
+7. En “Evaluación” se capturan dictámenes por niveles. Campos confirmados: “Fecha de inspección”, “Recomendación”, “Dictamen (mín. 10 caracteres)”, “Causas del siniestro”, “Responsable del daño (opcional)”, “Gastos médicos procedentes”, “Costo de reparación”, “Costo de reemplazo / valor del bien”, “Valor residual (salvamento)”, “¿Quién conserva el salvamento?”, “Valor real de los bienes asegurados”, “Cobertura a aplicar”, “Tipo de reducción”, “Monto a descontar” o “Porcentaje a descontar”, y “Motivo y sustento (mín. 10 caracteres)”/“Por qué no aplica (mín. 10 caracteres)”. Puede “Quitar” un incumplimiento y elegir “+ Registrar otro incumplimiento…”.
+8. Para devolver una evaluación aparece “Por qué se devuelve (mínimo 10 caracteres)”; para cambiar estatus, “Motivo (mínimo 5 caracteres, queda en el historial)” o “Comentario (opcional)”.
+9. Mensajes: “Estatus actualizado”; “El estatus se actualizó correctamente.”; “No se pudo cambiar el estatus”; “No se encontró el siniestro, o no es uno de tus casos.”.
+
+EVALUACIONES
+
+1. Menú y ruta: “Evaluaciones” dentro de “Operaciones”; /admin/evaluaciones.
+2. Permiso/módulo: “evaluaciones”. Para autorizar se requiere “evaluaciones.autorizar” o “evaluaciones.autorizar_alto”, según nivel.
+3. Al entrar: título “Evaluaciones”; texto “Los dictámenes se capturan y se autorizan desde el expediente de cada siniestro. El monto lo calcula el sistema.”; buscador “Buscar número de evaluación...”; filtro “Todos”, “Aprobada”, “Por autorizar”, “Devuelta”, “Borrador”; botones “Todas”, “Por autorizar (N)” cuando existe permiso de autorización; tabla y “Descargar”.
+4. Acciones: “Ver expediente”, “Ver PDF”, “Descargar PDF”. En la vista de pendientes, “Revisar y autorizar”. El PDF muestra “Cerrar” y “Descargar PDF”.
+5. No se crea una evaluación desde esta pantalla: se captura desde el expediente. Campos detallados y validaciones adicionales: ver “EXPEDIENTE DE SINIESTRO”; cualquier texto no especificado allí es NO CONFIRMADO.
+6. Mensajes: “PDF descargado”; “El PDF se descargó correctamente.”; “No se pudieron cargar las evaluaciones”; “No se pudo abrir la evaluación”; “No se pudo cargar el detalle de la evaluación.”.
+
+INDEMNIZACIONES
+
+1. Menú y ruta: “Indemnizaciones” dentro de “Operaciones”; /admin/indemnizaciones.
+2. Permiso/módulo: “indemnizaciones”. Las acciones requieren permisos adicionales “indemnizaciones.confirmar” o “indemnizaciones.pagar”.
+3. Al entrar: título “Indemnizaciones”; texto “Las indemnizaciones las genera el sistema al aprobarse el dictamen. El monto no se captura ni se modifica.”; buscador “Buscar por siniestro o titular...”; filtro de estatus; botón “Descargar”; tabla.
+4. Acciones según estatus y permiso: “Confirmar datos de pago”, “Registrar pago”, “Cancelar indemnización”, “Ver expediente”, “Ver PDF”. El PDF abre “Cerrar” y “Descargar PDF”.
+5. “Confirmar datos de pago”, “Registrar pago” y “Cancelar indemnización” abren modales de operación. Los campos completos de esos modales no se exponen en la pantalla principal; detalle exacto: NO CONFIRMADO salvo los campos del expediente: “Forma de pago”, “Transferencia”, “Depósito”, “Cheque”, “Efectivo”, “Titular / beneficiario”, “Banco”, “CLABE o cuenta (10 a 18 dígitos)”, “Observaciones (opcional)”, “Fecha del pago”, “Referencia (folio, clave de rastreo o número de cheque)” y “Motivo (mínimo 10 caracteres)”.
+6. Mensajes: “Documento exportado”; “Documento exportado correctamente.”; “Operación realizada”; “No se pudieron cargar las indemnizaciones”; “No hay conexión con el servidor.”.
+
+EVIDENCIAS
+
+1. Menú y ruta: “Evidencias” dentro de “Operaciones”; /admin/evidencias.
+2. Permiso/módulo: “evidencias”.
+3. Al entrar: título “Evidencias”; buscador “Buscar por nombre de archivo...”; filtro “Todos”, “Pendiente”, “Validada”, “Rechazada”; botones “Descargar” y “Nueva evidencia”; tabla “Archivo”, “Tipo”, “N° Siniestro”, “Estatus”, “Fecha”, “Acciones”.
+4. Alta: “Nueva evidencia”; “Agregar nueva evidencia”; “Busca el siniestro y sube el archivo de evidencia”; campos “N° de Siniestro a buscar”, “Siniestro” solo lectura, “Tipo de evidencia” obligatorio (“Foto”, “Video”, “Documento”, “Audio”, “Otro”), “Categoría”, “Descripción” y “Archivo (máx. 2 MB)”; pulsar “Subir evidencia”. El aviso dice “Tamaño máximo por archivo: 2 MB”.
+5. Edición: “Editar evidencia”; “Modifica los datos de la evidencia”; “Guardar cambios”. “El archivo no se puede cambiar. Si te equivocaste, elimina esta evidencia y sube una nueva.”
+6. Acciones: “Validar”, “Rechazar”, “Ver detalle”, “Editar metadatos”, “Eliminar”, “Descargar”.
+7. Validar: modal “Validar evidencia”, “Vas a validar ... Una vez validada ya no se podrá editar, eliminar ni cambiar su estatus.”; botones “Cancelar” y “Validar evidencia”. Rechazar: “Rechazar evidencia”, “Revisa el archivo e indica por qué se rechaza”, “Motivo del rechazo”, placeholder “Describe por qué se rechaza esta evidencia...”, botón “Rechazar evidencia”. El motivo exige mínimo 10 caracteres y máximo 500. Eliminar: “Eliminar evidencia”, “La evidencia dejará de mostrarse, pero el movimiento queda en la bitácora”, “Motivo de la eliminación”, placeholder “Ej. Archivo subido por error al siniestro equivocado...”, botón “Eliminar evidencia”.
+8. Mensajes: “Evidencia validada”; “La evidencia ... se validó correctamente.”; “Evidencia rechazada”; “La evidencia ... se rechazó y el motivo quedó guardado.”; “Evidencia eliminada”; “La evidencia ... se eliminó. El movimiento quedó registrado en la bitácora.”; “Faltan datos”; “Debes seleccionar un siniestro.”; “Selecciona el tipo de evidencia.”; “Debes seleccionar un archivo.”; “No se pudo descargar”; “No se pudo validar”; “No se pudo rechazar”; “No se pudo eliminar”; “No se pudieron cargar las evidencias”.
+
+REPORTES
+
+1. Menú y ruta: “Reportes” dentro de “Reportes y Avisos”; /admin/reportes.
+2. Permiso/módulo: “reportes”.
+3. Al entrar: título “Reportes”; buscador “Buscar reportes...”; botones “Descargar” y “Nuevo reporte”; tabla “N° Poliza”, “Cliente”, “N° Siniestro”, “Estatus”, “Acciones”.
+4. Alta: “Nuevo reporte”; modal “Agregar nuevo reporte”; subtítulo “Busca la póliza por el número de la carátula, RFC o nombre. Si cambias la póliza o la fecha del hecho, el reporte vuelve a validarse.”; pulsar “Agregar reporte”.
+5. Campos: “Buscar póliza por número, RFC o nombre del asegurado” obligatorio; “Reportado por” obligatorio: “Cliente”, “Tercero”, “Empleado”, “Anónimo”; “Canal de Reporte” obligatorio: “Teléfono”, “Email”, “Presencial”, “App”, “WhatsApp”; “Nombre del Reportante”; “Teléfono”; “Fecha del Reporte”; “Fecha de Ocurrencia” obligatoria; “Ubicación del Accidente” obligatoria; “Descripción” obligatoria; “Observaciones”.
+6. Acciones: “Agregar Siniestro”, “Ver siniestro”, “Validar”, “Descartar”, “Ver detalles”, “Editar”, “Eliminar”. Descartar abre “Descartar reporte”, “Motivo (mínimo 5 caracteres; queda en las observaciones)” y “Descartar”.
+7. Eliminar abre “Enviar a la papelera”, “El reporte se podrá restaurar desde la Papelera.” y la confirmación estándar. Mensajes: “Reporte validado”, “El reporte se validó correctamente.”, “Reporte descartado”, “El reporte se descartó y el motivo quedó en las observaciones.”, “Enviado a la papelera”, “El reporte se envió a la papelera.”, “No se pudo guardar”, “No se pudo validar”, “No se pudo descartar”, “No se pudo eliminar”.
+
+PÓLIZAS POR VENCER
+
+1. Menú y ruta: “Pólizas por vencer” dentro de “Reportes y Avisos”; /admin/polizasV.
+2. Permiso/módulo: “polizasV”.
+3. Al entrar: título “Pólizas por vencer”; buscador “Buscar póliza...”; filtro “Todos”, “Urgente”, “Por vencer”, “Normal”; botón “Descargar”; tabla “N° Póliza”, “Tipo”, “Vigencia”, “Estatus”, “Acciones”.
+4. Acciones: “Avisar” abre “Avisar al cliente”, con “Se enviará un correo de recordatorio de vencimiento”, “Vista previa del mensaje”, “Cancelar” y “Enviar correo” (durante el envío “Enviando...”; después “Correo enviado”). “Renovar” abre “Renovar póliza”; “Ver póliza” muestra el detalle.
+5. Renovar: “FOLIO DE PÓLIZA ANTERIOR”, “NOMBRE Y APELLIDO”, “TIPO DE PÓLIZA”, “ESTATUS ACTUAL” y, si aplica, “BIENES ASEGURADOS”; campos “Fecha de inicio”, “Fecha de corte”, “Nueva vigencia” (“1 mes”, “3 meses”, “6 meses”, “1 año”, “2 años”), “Tipo de pago” (“Mensual”, “Trimestral”, “Semestral”, “Anual”), “Suma asegurada” y “Monto a pagar”; botones “Cancelar” y “Renovar Póliza”. Obligatorios y formatos adicionales: NO CONFIRMADO.
+6. Mensajes: “Aviso enviado”; “Correo enviado a cliente.”; “Póliza renovada”; “La póliza ... se renovó exitosamente.”; “No se pudieron cargar las pólizas”; “Ocurrió un error al cargar las pólizas por vencer. Intenta de nuevo.”.
+
+RENOVACIONES
+
+1. Menú y ruta: “Renovaciones” dentro de “Reportes y Avisos”; /admin/solicitudesP.
+2. Permiso/módulo: “renovaciones”.
+3. Al entrar: título “Solicitudes de renovación de pólizas”; buscador “Buscar póliza...”; filtro “Filtrar por estado”: “Todos”, “Por vencer”, “Urgente”, “Vencidas”; tabla de solicitudes y acción “Renovar”.
+4. Al renovar se abre el formulario con “Fecha de inicio”, “Fecha de corte”, “Nueva vigencia”, “Tipo de pago”, “Suma asegurada” y “Monto a pagar”; la confirmación exacta del botón puede variar en el componente y es NO CONFIRMADO.
+5. Mensajes: “Póliza renovada”; “La póliza se renovó exitosamente.”; “No se pudo renovar”; “Error al renovar la póliza.”; “Cargando renovaciones...”.
+
+EMPLEADOS
+
+1. Menú y ruta: “Empleados” dentro de “Catálogos”; /admin/empleados.
+2. Permiso/módulo: “empleados”.
+3. Al entrar: título “Empleados”; buscador “Buscar empleados...”; filtro “Todos”, “Activo”, “Inactivo”, “Suspendido”, “Baja”; tabla “Nombre”, “Puesto”, “Departamento”, “Teléfono”, “Correo”, “Rol”, “Estado”, “Acciones”; acciones de ver, editar, eliminar y “Descargar”.
+4. Formulario: “Nombre”, “Apellidos”, “Fecha nacimiento”, “Género” (“Masculino”, “Femenino”), “Estado civil” (“Soltero(a)”, “Casado(a)”, “Divorciado(a)”, “Viudo(a)”), “Nacionalidad”, “CURP”, “RFC”, “NSS”, “Tipo identificación” (“INE”, “Pasaporte”, “Cédula prof.”), “No. identificación”; “Teléfono”, “Teléfono alt.”, “Correo”; “Código postal”, “Domicilio”, “Municipio”, “Estado”; “Fecha ingreso”, “Departamento”, “Tipo empleado”, “Puesto”, “Horario”, “Estado laboral”, “Fecha de baja”, “Motivo de baja”, “Rol”; “Correo de acceso”, “Contraseña”; “Salario”, “Tipo nómina”, “Banco”, “Cuenta bancaria”, “CLABE interbancaria”; “Cédula profesional”, “Vencimiento de cédula”, “Especialidad”; contacto de emergencia “Nombre”, “Parentesco”, “Teléfono”.
+5. Opciones laborales: departamentos “Siniestros”, “Ajuste”, “Peritos”, “Cobranza”, “Ventas”, “Administración”, “Sistemas”, “Jurídico”; tipos “Ajustador”, “Perito”, “Agente”, “Promotor”, “Cobrador”, “Abogado”, “Administrativo”; horarios “Matutino (7am-3pm)”, “Vespertino (3pm-11pm)”, “Nocturno (11pm-7am)”, “Mixto”; estados “Activo”, “Inactivo”, “Suspendido”, “Baja”; nómina “Semanal”, “Quincenal”, “Mensual”.
+6. Obligatorios, formato de RFC, teléfonos, correo, fechas, cuentas y CLABE: NO CONFIRMADO en el frontend. Mensajes: “Empleado eliminado”, “El empleado se eliminó correctamente.”, “No se pudo guardar”, “Error al guardar el empleado.”, “No se pudo eliminar”, “Error al eliminar el empleado.”.
+
+PERFILES Y PERMISOS
+
+1. Perfiles: “Perfiles”, /admin/perfiles; permiso/módulo “perfiles”. Tabla “Nombre”, “Acciones”; buscador NO CONFIRMADO en la vista; botón de alta, editar, eliminar y asignar permisos.
+2. Crear o editar un perfil: campo “Nombre del perfil”; pulsar el botón de guardar que corresponda y “Cancelar”. Si falta, muestra “Faltan campos requeridos” y “Escribe el nombre del perfil.”
+3. Asignar permisos: abrir la asignación del perfil, seleccionar permisos disponibles y guardar. Mensajes “Permisos actualizados” y “Los permisos del perfil se guardaron correctamente.”
+4. Perfiles base no se pueden editar ni eliminar. Eliminación: “Eliminar perfil”, “¿Deseas eliminar este perfil del sistema?”, “Esta acción no se puede deshacer.”, “Sí, eliminar” o “Cancelar”.
+5. Mensajes: “Perfil eliminado”, “El perfil se eliminó correctamente.”, “No se pudo guardar”, “No se pudo guardar el perfil.”, “No se pudo eliminar”, “No se pudo eliminar el perfil.”.
+6. Permisos: “Permisos”, /admin/permisos; permiso/módulo “permisos”. Buscador “Buscar permiso...”; tabla “Nombre”, “Descripción”, “Clave”, “Acciones”. Campos: “Nombre del permiso”, “Descripción”, “Clave”. Alta, edición y eliminación usan “Cancelar”, el botón de guardado correspondiente y la confirmación estándar. Validaciones específicas: NO CONFIRMADO.
+
+PAPELERA
+
+1. Menú superior de cuenta: no aparece actualmente como opción visible; la ruta es /admin/papelera y está restringida al administrador.
+2. Permiso/módulo: no usa una clave de módulo; requiere rol “Administrador”.
+3. Al entrar: título “Papelera”; buscador “Buscar en la papelera...”; tabla de elementos eliminados; restauración y eliminación definitiva. Textos exactos de columnas y restauración: NO CONFIRMADO.
+4. Eliminar definitivamente: “Eliminar definitivamente”, “Esta acción no se puede deshacer.” y la confirmación estándar.
+
+DASHBOARD
+
+1. Menú y ruta: “Dashboard”; /admin/dashboard.
+2. Permiso/módulo: permiso y módulo “dashboard”.
+3. Al entrar se ven tarjetas KPI y gráficas. Textos confirmados: “Ingresos vs Siniestros”, “Pólizas por tipo”, “Últimos siniestros”, “Tendencia de siniestros”; tabla de últimos casos con “ID”, “Cliente”, “Tipo”, “Fecha”, “Estado”. Los valores de las tarjetas dependen de los datos disponibles.
+
+MI PLAN
+
+1. Menú de usuario: “Administrar mi suscripción”; ruta /admin/mi-plan. No requiere permiso de módulo adicional, pero la pantalla es privada.
+2. Al entrar: “Mi plan” y una tarjeta con “PERIODO DE PRUEBA” o “TU PLAN”, estado “ACTIVO”, “PRUEBA GRATIS”, “VENCIDO” o “CANCELADO”, módulos, días y límites. Sin plan: “Todavía no tienes un plan. Elige uno para empezar.”
+3. Límites visibles: “Siniestros ilimitados” o “Hasta N siniestros al mes”; “Bienes por cliente sin límite” o “Hasta N bienes por cliente”; “Pólizas a vencer sin límite” o “Hasta N pólizas a vencer por día”; “Descargas PDF ilimitadas” o “Descargas PDF limitadas”; “Soporte prioritario”.
+4. Solo el administrador puede cambiar, pagar o cancelar: “Solo el administrador de la agencia puede cambiar, pagar o cancelar el plan.”
+5. Acciones: “Elegir y pagar un plan” o “Mejorar o cambiar de plan”; cuando aplica, “Renovar ahora (sin perder días)”; “Cancelar suscripción”; “Reanudar suscripción”; “Cancelar cambio”; “Cancelar y reembolsar”; “Políticas de cambios, cancelación y reembolsos”.
+6. Cancelación: elegir “Cancelar al terminar el periodo” o “Cancelar ahora y pedir reembolso”; si aplica, marcar “Entiendo que mi acceso se pausará ahora.”; pulsar “Volver” o “Cancelar y reembolsar”/“Cancelar al vencer”. Confirmación previa: “¿Cancelar tu pago adelantado? Se te reembolsa el 100%.” o “¿Cancelar el cambio programado?”
+7. Vencimiento: se muestra “Plan vencido” en la barra superior y un modal con “Tu plan ha vencido” o “Tu periodo de prueba ha terminado”; el texto exacto de selección de plan depende del estado. Mientras está vencido, el modal no se puede cerrar y puede cerrar la sesión.
+
+MÉTODO DE PAGO
+
+1. Menú de usuario: “Método de pago”; ruta /admin/metodo-pago. Solo rol “Administrador”.
+2. Al entrar: título “Método de pago”, tarjeta de método guardado y control de renovación automática. Botón para cambiar o registrar tarjeta; texto exacto del botón depende de la tarjeta y es NO CONFIRMADO.
+3. Registrar o cambiar: iniciar el registro, volver del pago y ver “Tarjeta guardada” o “No se pudo guardar la tarjeta.”. Si se cancela: “No se guardó ninguna tarjeta.”.
+4. Renovación automática: al cambiarla muestra el mensaje devuelto por el sistema; error “No se pudo cambiar la renovación automática.”; si no hay tarjeta y se activa, primero abre el registro de tarjeta.
+
+HISTORIAL DE PAGOS
+
+1. Menú de usuario: “Historial y facturación”; ruta /admin/historial-pagos. Solo rol “Administrador”.
+2. Al entrar: título “Historial y facturación de pagos”; tabla “Folio”, “Fecha”, “Plan”, “Pagado”, “Estatus”, “Documentos”.
+3. Para cada pago: “Comprobante” y “Factura (ejemplo)”. Si no hay pagos: “Todavía no hay pagos registrados.”.
+4. Si falla una descarga: “No se pudo descargar el documento. Intenta de nuevo.”.
+
+MI PERFIL
+
+1. Menú de usuario: “Mi perfil”; ruta /admin/perfil. No requiere permiso de módulo adicional.
+2. Al entrar se muestran las secciones “Identificación corporativa”, “Datos de la aseguradora”, “Contacto”, “Contacto de emergencia” y “Datos laborales”.
+3. Acciones: “Guardar cambios” y “Actualizar contraseña”; durante el proceso “Guardando...” o “Actualizando...”.
+4. Campos visibles confirmados: “Logo”, datos de contacto y datos laborales; los nombres completos de cada campo pueden depender de la información cargada. Cambio de contraseña y validaciones exactas: NO CONFIRMADO.
+5. Mensajes: “No se pudieron mostrar los datos.”, “No se pudieron guardar los cambios.”, “No se pudo cambiar la contraseña.”.
+
+PAGO EN LÍNEA DE RECIBOS
+
+1. Ruta pública: /pago-en-linea. No requiere permiso ni sesión.
+2. Encabezado: “Pago en línea”; “Pague los recibos de su póliza de forma rápida y segura.”; “Conexión segura”. Pasos visibles: búsqueda de póliza, recibos, pago y resultado.
+3. Paso 1: “Consulte su póliza”; “Escriba el número de su póliza tal como aparece en su carátula o en el correo de cobranza.”; campo “Número de póliza”, placeholder “Ej. H-2026-001-000123”; “Endoso (opcional)”; botón “Buscar póliza”.
+4. Si hay endosos, se puede elegir “Pagar la póliza (sin endoso)” o “Seleccione un endoso”. Si no hay, aparece “Esta póliza no tiene endosos” o “Se habilita al buscar la póliza”. Después pulsar “Continuar”.
+5. Paso 2: “Recibos pendientes de pago”; “Elija uno o varios recibos. Se pagan en orden, empezando por el más antiguo.”; botones “Seleccionar todos”, “Solo el primero”; columnas “Recibo”, “Periodo”, “Fecha límite”, “Importe”; campo “Correo para su comprobante”, placeholder “correo@ejemplo.com”; “Regresar” y “Continuar al pago”.
+6. Paso 3: “Pago seguro con tarjeta”; “Sus datos de tarjeta los procesa Stripe; este sitio no los almacena.”; “Regresar a mis recibos”.
+7. Paso 4: “Consultando su pago…” y resultado; botón “Realizar otro pago”. Errores concretos adicionales devueltos por la consulta: NO CONFIRMADO.
+
+LOGIN
+
+1. Ruta: /login. Pantalla pública.
+2. Título “Inicio de Sesión”; subtítulo “Ingresa tus datos para continuar”.
+3. Campos “Correo electrónico” y “Contraseña”. Botones “Iniciar Sesión” y “Registrarse”; durante el acceso “Entrando...”. También se puede pulsar Enter.
+4. Validación: si falta un campo, “Completa todos los campos”. Éxito: “Sesión iniciada correctamente”. Error por defecto: “Credenciales incorrectas”; también puede mostrarse el mensaje devuelto por el sistema.
+5. Tras iniciar sesión, el usuario normal entra a “Panel Principal”; un superadministrador entra a su panel correspondiente.
+
+REGISTRO
+
+1. Ruta: /login, usando el botón “Registrarse”; pantalla pública.
+2. Pasos visibles: “Cuenta”, “Verificación”, “Empresa”.
+3. Cuenta: título “Crear Cuenta”; “Ingresa tu correo y una contraseña segura”; campos “Correo electrónico”, “Contraseña”, “Repetir contraseña”; botones “Volver” y “Siguiente” (durante el envío “Enviando...”).
+4. Validaciones: “Completa todos los campos”; “Correo inválido”; “Mínimo 5 caracteres”; “Las contraseñas no coinciden”; error de envío “Error al enviar el código” si no hay mensaje del sistema.
+5. Verificación: “Verifica tu correo”; “Enviamos un código de 6 dígitos a”; “Expira en 10:00” con contador; “Código expirado”; “Código incorrecto. Intenta de nuevo.”; “Tu código expiró. Reenvía uno nuevo.”; “¿No llegó? Reenviar código” o “✓ Código reenviado”; botones “Volver” y “Verificar” (durante la validación “Verificando...”).
+6. Empresa: título “Datos de Empresa”; “Ingresa la información de tu empresa para finalizar”. Campos obligatorios: “Nombre de empresa *”, “Razón Social *”, “RFC *”, “Teléfono *”, “Código Postal *”, “Domicilio *”, “Municipio *”, “Estado *”. También “Sitio web”, “País”, “Observaciones” y “Subir logo de empresa”; el logo indica “PNG, JPG · máx 2MB · opcional”. Botones “Volver” y “Finalizar” (durante el registro “Registrando...”).
+7. Validaciones: campos obligatorios muestran “Requerido”; RFC “Formato inválido (ej. XAXX010101000)”; teléfono “Debe tener 10 dígitos”; código postal “Debe tener 5 dígitos”; sitio web “Debe iniciar con http:// o https://”.
+8. Éxito: “¡Cuenta creada correctamente!” y después “¡Registro completado!”; “Tu cuenta y empresa fueron registradas. Un administrador revisará tu solicitud y te notificará por correo.”; botón “Ir al inicio de sesión”. Error general: “Error al registrar. Intenta de nuevo.” o el mensaje devuelto por el sistema.
+
+MENÚ LATERAL COMPLETO
+
+1. “Dashboard” aparece con permiso y módulo “dashboard”.
+2. “Operaciones” aparece si existe al menos uno de estos módulos: “polizas”, “siniestros”, “evaluaciones”, “indemnizaciones”, “pagos”, “evidencias”. Sus opciones son “Pólizas”, “Siniestros”, “Evidencias”, “Evaluaciones”, “Indemnizaciones” y “Pagos”.
+3. “Catálogos” aparece si existe al menos uno de “clientes”, “empleados”, “bienes”, “coberturas”, “perfiles”, o la combinación permiso “siniestros.configurar” + módulo “siniestros”. Sus opciones son “Clientes”, “Empleados”, “Bienes”, “Coberturas”, “Config. siniestros” y “Perfiles”.
+4. “Reportes y Avisos” aparece si existe al menos uno de “reportes”, “polizasV”, “renovaciones”. Sus opciones son “Reportes”, “Pólizas por vencer” y “Renovaciones”.
+5. En la barra superior están “Mi perfil”, “Guía de uso”, “Soporte y ayuda” y “Cerrar Sesión”. Solo el administrador ve “Administrar mi suscripción”, “Método de pago” e “Historial y facturación”. “Notificaciones” abre el mensaje “No hay notificaciones”.
+6. El menú de superadministrador, solo para usuarios superadministradores, contiene “Dashboard”, “Suscripciones”, “Aseguradoras”, “Planes”, “Módulos”, “Usuarios” y “Soporte”.
+
+TODAS LAS RUTAS DEL FRONTEND
+
+1. / → página pública inicial.
+2. /login → inicio de sesión y registro.
+3. /pago-en-linea → pago público de recibos.
+4. /admin → “Panel Principal” dentro del panel administrativo.
+5. /admin/perfil → “Mi perfil”.
+6. /admin/mi-plan → “Mi plan”.
+7. /admin/metodo-pago → “Método de pago”.
+8. /admin/historial-pagos → “Historial y facturación de pagos”.
+9. /admin/papelera → “Papelera”.
+10. /admin/dashboard → “Dashboard”.
+11. /admin/clientes → “Clientes”.
+12. /admin/polizas → “Pólizas”.
+13. /admin/polizasV → “Pólizas por vencer”.
+14. /admin/solicitudesP → “Solicitudes de renovación de pólizas”.
+15. /admin/indemnizaciones → “Indemnizaciones”.
+16. /admin/perfiles → “Perfiles”.
+17. /admin/permisos → “Permisos”.
+18. /admin/siniestros → “Siniestros”.
+19. /admin/siniestros/:id → expediente del siniestro.
+20. /admin/configuracion-siniestros → “Configuración de siniestros”.
+21. /admin/evaluaciones → “Evaluaciones”.
+22. /admin/pagos → “Listado de Pagos”.
+23. /admin/coberturas → “Listado de Coberturas”.
+24. /admin/bienes → “Bienes asegurados”.
+25. /admin/reportes → “Reportes”.
+26. /admin/empleados → “Empleados”.
+27. /admin/evidencias → “Evidencias”.
+28. /superadmin → redirección al dashboard de superadministrador.
+29. /superadmin/dashboard → dashboard de superadministrador.
+30. /superadmin/aseguradoras → aseguradoras.
+31. /superadmin/planes → planes.
+32. /superadmin/modulos → módulos.
+33. /superadmin/usuarios → usuarios.
+34. /superadmin/suscripciones → suscripciones.
+35. /superadmin/soporte → soporte.
+
+GUÍA DE USO (TOUR)
+
+1. El tour puede iniciar automáticamente al entrar por primera vez al panel. También se abre desde “Guía de uso” o desde soporte.
+2. Los controles exactos son “Paso {{current}} de {{total}}”, “Siguiente”, “Atrás” y “Finalizar”.
+3. “Topbar”: “Este es el panel superior del sistema. Aquí revisas tus notificaciones, tu cuenta y el estado de tu plan.”
+4. “Notificaciones”: “En este botón revisas alertas, avisos y recordatorios importantes del sistema.”
+5. “Tu cuenta”: “Desde aquí entras a tu perfil, tu suscripción, tus pagos, la guía de uso y el soporte, y cierras tu sesión.”
+6. “Estado del plan”: “Aquí revisas si tu plan está activo, sus días restantes y tus opciones de renovación o prueba.”
+7. “Sidebar”: “El menú lateral es la navegación principal del sistema y organiza todas las secciones del negocio.”
+8. “Dashboard”: “El dashboard es la vista general del negocio con KPI, tendencias y métricas clave de operación.”
+9. “KPIs”: “Los KPI resumen el estado del negocio: pólizas activas, siniestros, clientes y más.”
+10. “Gráficas”: “Las gráficas ayudan a comparar ingresos, tendencias y distribución por tipo de póliza.”
+11. “Operaciones”: “Aquí se agrupan las operaciones del negocio, incluidas pólizas, siniestros, pagos y evaluaciones.”
+12. “Pólizas”: “En este módulo gestionas las pólizas activas, su estado, su historial y los movimientos principales.”
+13. “Siniestros”: “Aquí revisas y gestionas los incidentes reportados, su detalle y su evolución hasta cerrar el caso.”
+14. “Pagos”: “Este módulo te permite revisar pagos, estatus y movimientos asociados a la operación.”
+15. “Evaluaciones”: “Aquí validas el resultado de evaluaciones y revisas la información técnica del caso o del bien.”
+16. “Indemnizaciones”: “Controla los pagos o compensaciones por siniestro, montos y reasignación de documentos.”
+17. “Catálogos”: “Los catálogos reúnen los datos base del sistema y mantienen toda la operación ordenada.”
+18. “Clientes”: “Desde aquí administras clientes, datos básicos, contacto y estatus del cliente dentro del sistema.”
+19. “Empleados”: “Módulo para registrar, editar y mantener actualizada la información del personal y su estructura operativa.”
+20. “Bienes”: “Define y administra los bienes asociables a clientes y pólizas para completar la cobertura.”
+21. “Coberturas”: “En este módulo gestionas las coberturas que aplican a cada tipo de bien o póliza.”
+22. “Perfiles”: “Los perfiles definen los roles y el alcance de permisos según la estructura del negocio.”
+23. “Reportes”: “Este bloque agrupa reportes, vencimientos y renovaciones para que el usuario anticipe actividades pendientes.”
+24. “Listado de reportes”: “Aquí gestionas los reportes disponibles y revisas la información relevante para cada área.”
+25. “Pólizas por vencer”: “Lista las pólizas próximas a vencer para que puedas tomar medidas antes del vencimiento.”
+26. “Renovaciones”: “Revisa las solicitudes de renovación y mantén los contratos vigentes sin interrupciones.”
+27. “Permisos”: “Establece qué puede hacer cada perfil y ajusta los permisos del sistema según el rol.”
+28. “Agregar cliente”: “Este botón inicia el alta de un nuevo cliente dentro del módulo seleccionado.”
+29. “Editar cliente”: “Modifica la información de un cliente existente desde la acción de edición.”
+30. “Eliminar cliente”: “Elimina el registro tras confirmar la acción para evitar cambios accidentales.”
+31. “Agregar póliza”: “Crea una nueva póliza y completa la información del cliente, bienes y cobertura asociados.”
+32. “Editar póliza”: “Permite modificar los datos de una póliza ya creada y actualizar su información.”
+33. “Eliminar póliza”: “Elimina la póliza únicamente si se confirma su baja o cancelación.”
+34. “Agregar siniestro”: “Registra un nuevo caso de siniestro y da inicio al procesamiento del evento.”
+35. “Editar siniestro”: “Actualiza los datos del expediente del siniestro durante su gestión y revisión.”
+36. “Eliminar siniestro”: “Elimina el registro solo cuando el caso ya no corresponde al flujo activo.”
+37. “Descargar PDF”: “Este botón exporta el documento para revisión o entrega del archivo en formato PDF.”
+38. Si el rol es Administrador aparecen además: “Operaciones del administrador” — “Aquí gestionas el flujo principal del negocio, consolidando pólizas, siniestros y pagos.”; “Catálogos del administrador” — “Mantén la data base del sistema para que clientes, empleados y coberturas se manejen de forma consistente.”
+39. Si el rol es Empleado aparece además: “Operaciones del empleado” — “Aquí encontrarás las tareas y revisiones que están habilitadas para tu perfil.”
+40. En el chat de soporte, la pregunta “Guía de uso” responde: “Te puedo dar un recorrido rápido por la plataforma para que conozcas cada sección.” y ofrece “Iniciar guía de uso”.
