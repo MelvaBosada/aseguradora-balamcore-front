@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import "../../css/SiniestroDetalle.css";
+import PrimaryButton from "../PrimaryButton";
+import OutlineButton from "../OutlineButton";
 import { EstatusIndemnizacion } from "./Badges";
 import DesgloseCalculo from "./DesgloseCalculo";
 import { ConfirmarPagoModal, RegistrarPagoModal, CancelarIndemnizacionModal } from "./IndemnizacionModales";
@@ -7,6 +9,8 @@ import { api, dinero, fmtFecha, mensajeError } from "../../services/siniestroApi
 import { tienePermiso } from "../../utils/permisos";
 
 const mascara = (c) => (c ? `•••• ${String(c).slice(-4)}` : "—");
+
+const COLOR_PELIGRO = "#C0392B";
 
 export default function TabIndemnizacion({ detalle, onCambio }) {
   const id = detalle.id;
@@ -68,10 +72,9 @@ export default function TabIndemnizacion({ detalle, onCambio }) {
               : "Este siniestro no tiene una indemnización vigente. Se genera sola cuando se aprueba el dictamen."}
           </div>
           {detalle.estatus_valor === "autorizado" && puedePagar && (
-            <div style={{ textAlign: "center" }}>
-              <button className="sd-btn primario" disabled={ocupado} onClick={generar}>
-                Generar indemnización
-              </button>
+            <div style={{ display: "flex", justifyContent: "center" }}>
+              {/* PrimaryButton ya trae spinner y letras (useAccionAsync) por dentro */}
+              <PrimaryButton text="Generar indemnización" compact disabled={ocupado} onClick={generar} />
             </div>
           )}
         </div>
@@ -86,19 +89,13 @@ export default function TabIndemnizacion({ detalle, onCambio }) {
             </div>
             <div className="sd-acciones">
               {vigente.estatus === "pendiente" && puedeConfirmar && (
-                <button className="sd-btn primario" onClick={() => setModal("confirmar")}>
-                  Confirmar datos de pago
-                </button>
+                <PrimaryButton text="Confirmar datos de pago" compact onClick={() => setModal("confirmar")} />
               )}
               {vigente.estatus === "autorizada" && puedePagar && (
-                <button className="sd-btn primario" onClick={() => setModal("pagar")}>
-                  Registrar pago
-                </button>
+                <PrimaryButton text="Registrar pago" compact onClick={() => setModal("pagar")} />
               )}
               {["pendiente", "autorizada"].includes(vigente.estatus) && puedePagar && (
-                <button className="sd-btn peligro" onClick={() => setModal("cancelar")}>
-                  Cancelar
-                </button>
+                <OutlineButton text="Cancelar" color={COLOR_PELIGRO} compact onClick={() => setModal("cancelar")} />
               )}
             </div>
           </div>

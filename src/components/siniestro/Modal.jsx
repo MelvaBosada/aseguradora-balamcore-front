@@ -1,6 +1,8 @@
+import { Button, CircularProgress } from "@mui/material";
 import "../../css/BalamCoreModal.css";
 import "../../css/SiniestroDetalle.css";
 import logo from "../../assets/Logo.png";
+import OutlineButton from "../OutlineButton";
 
 /** Modal sencillo con el mismo diseño del sistema (balam-*). */
 export default function Modal({ open, titulo, subtitulo, onClose, pie, ancho, children }) {
@@ -29,19 +31,42 @@ export default function Modal({ open, titulo, subtitulo, onClose, pie, ancho, ch
 
 /** Botones estándar Cancelar / Confirmar para el pie del modal. */
 export function PieAcciones({ onCancelar, onConfirmar, textoConfirmar = "Guardar", ocupado = false, peligro = false, deshabilitado = false }) {
+  const color = peligro ? "#C0392B" : "#295E4E";
+  const hover = peligro ? "#A33025" : "#357564";
+
   return (
     <>
-      <button className="balam-btn cancel" onClick={onCancelar} disabled={ocupado}>
-        Cancelar
-      </button>
-      <button
-        className="balam-btn save"
+      <OutlineButton text="Cancelar" color="#295E4E" disabled={ocupado} onClick={onCancelar} />
+
+      {/* Botón propio (sin useAccionAsync) porque quien lo usa ya envuelve onConfirmar */}
+      <Button
+        variant="contained"
         onClick={onConfirmar}
         disabled={ocupado || deshabilitado}
-        style={peligro ? { background: "#C0392B" } : undefined}
+        sx={{
+          position: "relative",
+          backgroundColor: color,
+          color: "#fff",
+          textTransform: "none",
+          fontWeight: "bold",
+          borderRadius: "999px",
+          border: "1.5px solid transparent",
+          px: 3,
+          py: 1.2,
+          boxShadow: "none",
+          "&:hover": { backgroundColor: hover, boxShadow: "none" },
+          "&.Mui-disabled": {
+            backgroundColor: color,
+            color: "#fff",
+            opacity: ocupado ? 1 : 0.5,
+          },
+        }}
       >
-        {ocupado ? "Procesando…" : textoConfirmar}
-      </button>
+        <span style={{ visibility: ocupado ? "hidden" : "visible" }}>{textoConfirmar}</span>
+        {ocupado && (
+          <CircularProgress size={16} thickness={5} sx={{ color: "#fff", position: "absolute" }} />
+        )}
+      </Button>
     </>
   );
 }

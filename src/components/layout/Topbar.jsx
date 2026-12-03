@@ -19,6 +19,7 @@ import LogoutIcon from "@mui/icons-material/Logout";
 import IconButton from "../IconButton";
 import usePermisos from "../../context/PermisosContext";
 import "./layout.css";
+import SoporteChat from "./SoporteChat";
 
 const API_BASE = import.meta.env.VITE_API_URL || "";
 
@@ -56,6 +57,7 @@ const SidebarToggleIcon = ({ collapsed }) => (
 const Topbar = ({ onToggleSidebar, onStartTour, collapsed }) => {
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [showNotifMenu, setShowNotifMenu] = useState(false);
+  const [showChat, setShowChat] = useState(false);
 
   const {
     usuario,
@@ -69,10 +71,10 @@ const Topbar = ({ onToggleSidebar, onStartTour, collapsed }) => {
   } = usePermisos();
 
   const nombreMostrar = usuario.nombre
-  ? `${usuario.nombre} ${usuario.apellidos || ""}`.trim()
-  : esAdmin
-    ? usuario.aseguradora || usuario.correo || "Usuario"
-    : usuario.correo || "Usuario";
+    ? `${usuario.nombre} ${usuario.apellidos || ""}`.trim()
+    : esAdmin
+      ? usuario.aseguradora || usuario.correo || "Usuario"
+      : usuario.correo || "Usuario";
 
   const correoMostrar = usuario.correo || "";
 
@@ -127,8 +129,7 @@ const Topbar = ({ onToggleSidebar, onStartTour, collapsed }) => {
     setTimeout(() => onStartTour?.(), 150);
   };
 
-  const abrirSoporte = () => {
-    cerrarMenus();
+  const abrirWhatsApp = () => {
     window.open(
       `https://wa.me/${SOPORTE_WHATSAPP}?text=${encodeURIComponent("Hola, necesito ayuda con BalamCore")}`,
       "_blank",
@@ -136,35 +137,40 @@ const Topbar = ({ onToggleSidebar, onStartTour, collapsed }) => {
     );
   };
 
+  const abrirSoporte = () => {
+    cerrarMenus();
+    setShowChat(true);
+  };
+
   const gruposMenu = [
     {
       titulo: "Cuenta",
       items: [
         { label: "Mi perfil", icon: PersonIcon, onClick: () => irA("/admin/perfil") },
-        ...(esAdmin && tiene("empleados")
-          ? [{ label: "Gestión de usuarios", icon: GroupIcon, onClick: () => irA("/admin/empleados") }]
-          : []),
-        ...(esAdmin
-          ? [{ label: "Papelera", icon: DeleteOutlineIcon, onClick: () => irA("/admin/papelera") }]
-          : []),
+        // ...(esAdmin && tiene("empleados")
+        //   ? [{ label: "Gestión de usuarios", icon: GroupIcon, onClick: () => irA("/admin/empleados") }]
+        //   : []),
+        // ...(esAdmin
+        //   ? [{ label: "Papelera", icon: DeleteOutlineIcon, onClick: () => irA("/admin/papelera") }]
+        //   : []),
       ],
     },
     ...(esAdmin
       ? [
-          {
-            titulo: "Suscripción",
-            items: [
-              { label: "Administrar mi suscripción", icon: WorkspacePremiumIcon, onClick: () => irA("/admin/mi-plan") },
-            ],
-          },
-          {
-            titulo: "Pagos",
-            items: [
-              { label: "Método de pago", icon: CreditCardIcon, onClick: () => irA("/admin/metodo-pago") },
-              { label: "Historial y facturación", icon: ReceiptLongIcon, onClick: () => irA("/admin/historial-pagos") },
-            ],
-          },
-        ]
+        {
+          titulo: "Suscripción",
+          items: [
+            { label: "Administrar mi suscripción", icon: WorkspacePremiumIcon, onClick: () => irA("/admin/mi-plan") },
+          ],
+        },
+        {
+          titulo: "Pagos",
+          items: [
+            { label: "Método de pago", icon: CreditCardIcon, onClick: () => irA("/admin/metodo-pago") },
+            { label: "Historial y facturación", icon: ReceiptLongIcon, onClick: () => irA("/admin/historial-pagos") },
+          ],
+        },
+      ]
       : []),
     {
       titulo: "Ayuda",
@@ -175,29 +181,29 @@ const Topbar = ({ onToggleSidebar, onStartTour, collapsed }) => {
     },
   ];
 
-const handleLogout = () => {
-  const token = localStorage.getItem("token");
+  const handleLogout = () => {
+    const token = localStorage.getItem("token");
 
-  // Avisa al backend sin esperar; keepalive hace que la petición
-  // sobreviva a la recarga de la página
-  if (token) {
-    fetch(`${API_BASE}/logout`, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${token}`,
-        Accept: "application/json",
-      },
-      keepalive: true,
-    }).catch(() => {});
-  }
+    // Avisa al backend sin esperar; keepalive hace que la petición
+    // sobreviva a la recarga de la página
+    if (token) {
+      fetch(`${API_BASE}/logout`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: "application/json",
+        },
+        keepalive: true,
+      }).catch(() => { });
+    }
 
-  ["token", "usuario", "permisos", "modulos", "suscripcion"]
-    .forEach((k) => localStorage.removeItem(k));
-  delete axios.defaults.headers.common["Authorization"];
+    ["token", "usuario", "permisos", "modulos", "suscripcion"]
+      .forEach((k) => localStorage.removeItem(k));
+    delete axios.defaults.headers.common["Authorization"];
 
-  // Recarga completa: limpia todo el estado de React
-  window.location.replace("/");
-};
+    // Recarga completa: limpia todo el estado de React
+    window.location.replace("/");
+  };
 
   const fechaActual = new Date().toLocaleDateString("es-MX", {
     weekday: "long",
@@ -317,6 +323,15 @@ const handleLogout = () => {
         </div>
 
       </div>
+
+      {/* CHAT DE SOPORTE */}
+      {showChat && (
+        <SoporteChat
+          onClose={() => setShowChat(false)}
+          onStartTour={onStartTour}
+          onWhatsApp={abrirWhatsApp}
+        />
+      )}
     </div>
   );
 };
