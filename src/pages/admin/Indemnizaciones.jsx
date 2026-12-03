@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import SearchIcon from "@mui/icons-material/Search";
 import PictureAsPdfIcon from "@mui/icons-material/PictureAsPdf";
@@ -15,8 +15,7 @@ import ErrorOutlineIcon from "@mui/icons-material/ErrorOutline";
 import PrimaryButton from "../../components/PrimaryButton";
 import TablaForm from "../../components/TablaForm";
 import Paginacion from "../../components/Paginacion";
-import IndemnizacionDocumento from "../../components/IndemnizacionDocumento";
-import usePDFExport from "../../components/usePDFExport";
+import PdfViewer from "../../components/PdfViewer";
 import DescargarModal from "../../components/DescargarModal";
 import { EstatusIndemnizacion } from "../../components/siniestro/Badges";
 import { ConfirmarPagoModal, RegistrarPagoModal, CancelarIndemnizacionModal } from "../../components/siniestro/IndemnizacionModales";
@@ -78,18 +77,21 @@ const Indemnizaciones = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(8);
 
-  const [modalData, setModalData] = useState(null);
+  const [urlPdf, setUrlPdf] = useState(null);
+  const [idPdf, setIdPdf] = useState(null);
+  const [modalPdfAbierto, setModalPdfAbierto] = useState(false);
+  const [cargandoPdf, setCargandoPdf] = useState(false);
+  const solicitudPdf = useRef(null);
   const [accion, setAccion] = useState(null); // { tipo: "confirmar" | "pagar" | "cancelar", item }
   const [aviso, setAviso] = useState(null); // { tipo: 'exito' | 'error', titulo, mensaje }
-
-  // handleDescargar (del hook) genera el PDF de UNA indemnización.
-  const { printRef, snack, setSnack, handleDescargar } = usePDFExport(
-    modalData ? `Indemnizacion_${modalData.nSiniestro}` : "Indemnizacion"
-  );
 
   const mostrarAviso = useCallback((tipo, titulo, mensaje) => {
     setAviso({ tipo, titulo, mensaje });
   }, []);
+
+  useEffect(() => () => {
+    if (urlPdf) URL.revokeObjectURL(urlPdf);
+  }, [urlPdf]);
 
   // Los avisos de éxito se cierran solos
   useEffect(() => {
@@ -97,13 +99,6 @@ const Indemnizaciones = () => {
     const t = setTimeout(() => setAviso(null), AVISO_EXITO_MS);
     return () => clearTimeout(t);
   }, [aviso]);
-
-  // El hook usePDFExport activa `snack` al exportar: lo convertimos en aviso
-  useEffect(() => {
-    if (!snack) return;
-    mostrarAviso("exito", "Documento exportado", "Documento exportado correctamente.");
-    setSnack(false);
-  }, [snack, setSnack, mostrarAviso]);
 
   const getHeaders = () => ({
     "Content-Type": "application/json",
@@ -137,35 +132,6 @@ const Indemnizaciones = () => {
           numeroCuenta: mascara(i.cuenta_bancaria),
           estatus: i.estatus || "",
           estatus_vista: <EstatusIndemnizacion valor={i.estatus} />,
-
-          // Mapeo para PDF desde Joins
-          aseguradora: "Balamcore Seguros S.A. de C.V.",
-          nPoliza: i.poliza_numero || "POL-S/N",
-          fechaEmision: new Date().toLocaleDateString(),
-          nombreAsegurado: [i.cliente_nombre, i.cliente_apellidos].filter(Boolean).join(" ") || i.titular_cuenta,
-          rfc: i.asegurado_rfc || "—",
-          domicilio: i.asegurado_domicilio || "—",
-          correo: i.asegurado_correo || "—",
-          telefono: i.asegurado_tel || "N/A",
-          tipoSiniestro: (i.tipo_siniestro || "Daños Generales").toUpperCase(),
-          fechaOcurrencia: i.fecha_ocurrencia ? String(i.fecha_ocurrencia).split(" ")[0] : "N/A",
-          descripcion: i.observaciones || "Sin descripción adicional.",
-          nEvaluacionPDF: `EVA-${i.id_evaluaciones}`,
-          ajustador: i.ajustador_nom ? `${i.ajustador_nom} ${i.ajustador_ape}` : "Personal Asignado",
-          fechaEvaluacion: i.fecha_dictamen || "N/A",
-          resultadoEval: i.resultado_eval || "Procedente conforme a términos de póliza.",
-          prioridad: (i.prioridad || "Normal").toUpperCase(),
-          banco: i.banco || "N/A",
-          titularBanco: i.titular_cuenta,
-          cuentaBancaria: i.cuenta_bancaria,
-          fechaAutorizacion: i.fecha_autorizacion,
-          fechaPagoPDF: i.fecha_pago,
-          referencia: i.referencia_pago || (i.id ? `REF-${i.id}` : "N/A"),
-          montoReclamado: `${dinero(i.monto_reclamado)} MXN`,
-          montoAprobadoPDF: `${dinero(i.monto_aprobado)} MXN`,
-          deducible: `${dinero(i.deducible_aplicado)} MXN`,
-          montoTotal: `${dinero(i.monto_aprobado)} MXN`,
-          estatusPDF: (i.estatus || "").toUpperCase(),
         }));
 
         setDataIndemnizaciones(mapeados);
@@ -196,6 +162,79 @@ const Indemnizaciones = () => {
     fetchData();
     if (typeof mensaje === "string" && mensaje) {
       mostrarAviso("exito", "Operación realizada", mensaje);
+    }
+  };
+
+  const leerErrorPDF = async (response) => {
+    const data = await response.json().catch(() => ({}));
+    const detalle = data.errors ? Object.values(data.errors).flat().join("\n") : null;
+    return detalle || data.message || `No se pudo generar el PDF (HTTP ${response.status}).`;
+  };
+
+  const solicitarPDF = async (id, inline = false, signal) => {
+    const response = await fetch(`${API_URL}/${id}/pdf${inline ? "?ver=1" : ""}`, {
+      headers: {
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
+        Accept: "application/pdf",
+      },
+      signal,
+    });
+    if (!response.ok) throw new Error(await leerErrorPDF(response));
+    return URL.createObjectURL(await response.blob());
+  };
+
+  const cerrarModalPDF = () => {
+    solicitudPdf.current?.abort();
+    solicitudPdf.current = null;
+    setCargandoPdf(false);
+    setModalPdfAbierto(false);
+    setUrlPdf(null);
+    setIdPdf(null);
+  };
+
+  const handleVerPDF = async (item) => {
+    solicitudPdf.current?.abort();
+    const controller = new AbortController();
+    solicitudPdf.current = controller;
+    setIdPdf(item.id);
+    setModalPdfAbierto(true);
+    setCargandoPdf(true);
+    setUrlPdf(null);
+    try {
+      const url = await solicitarPDF(item.id, true, controller.signal);
+      if (controller.signal.aborted) {
+        URL.revokeObjectURL(url);
+        return;
+      }
+      setUrlPdf(url);
+    } catch (error) {
+      if (controller.signal.aborted) return;
+      if (error.name !== "AbortError") {
+        console.error("Error al abrir PDF de indemnización:", error);
+        setModalPdfAbierto(false);
+        mostrarAviso("error", "No se pudo abrir el PDF", error.message || SIN_CONEXION);
+      }
+    } finally {
+      if (solicitudPdf.current === controller) {
+        solicitudPdf.current = null;
+        setCargandoPdf(false);
+      }
+    }
+  };
+
+  const handleDescargarPDF = async () => {
+    try {
+      const url = await solicitarPDF(idPdf);
+      const enlace = document.createElement("a");
+      enlace.href = url;
+      enlace.download = `Indemnizacion-${String(idPdf).padStart(6, "0")}.pdf`;
+      document.body.appendChild(enlace);
+      enlace.click();
+      enlace.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    } catch (error) {
+      console.error("Error al descargar PDF de indemnización:", error);
+      mostrarAviso("error", "No se pudo descargar el PDF", error.message || SIN_CONEXION);
     }
   };
 
@@ -311,7 +350,7 @@ const Indemnizaciones = () => {
               titulo: "Ver PDF",
               clase: "tabla-btn-edit",
               icono: <PictureAsPdfIcon fontSize="small" />,
-              onClick: setModalData,
+              onClick: handleVerPDF,
             },
           ]}
         />
@@ -331,19 +370,21 @@ const Indemnizaciones = () => {
       {accion?.tipo === "cancelar" && <CancelarIndemnizacionModal indemnizacion={accion.item} onClose={() => setAccion(null)} onHecho={hecho} />}
 
       {/* MODAL PDF DE UNA INDEMNIZACIÓN */}
-      {modalData && (
-        <div className="ipdf-modal-overlay" onClick={() => setModalData(null)}>
+      {modalPdfAbierto && (
+        <div className="ipdf-modal-overlay" onClick={cerrarModalPDF}>
           <div className="ipdf-modal" onClick={(e) => e.stopPropagation()}>
             <div className="ipdf-toolbar">
-              <button className="ipdf-back" onClick={() => setModalData(null)}>
+              <button className="ipdf-back" onClick={cerrarModalPDF}>
                 <CloseIcon fontSize="small" /> Cerrar
               </button>
-              <button className="ipdf-download" onClick={handleDescargar}>
+              <button className="ipdf-download" onClick={handleDescargarPDF} disabled={!urlPdf || cargandoPdf}>
                 <DownloadIcon fontSize="small" /> Descargar PDF
               </button>
             </div>
             <div className="ipdf-wrapper">
-              <IndemnizacionDocumento data={modalData} printRef={printRef} />
+              {urlPdf
+                ? <PdfViewer key={urlPdf} fileUrl={urlPdf} title="Indemnización" />
+                : <div className="text-center py-5">{cargandoPdf ? "Cargando PDF..." : "No se pudo cargar el PDF."}</div>}
             </div>
           </div>
         </div>

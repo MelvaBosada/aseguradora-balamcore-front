@@ -38,10 +38,13 @@ function ClienteDetalleModal({ open, onClose, titulo, subtitulo, avatar, items, 
   // Construir items para cliente
   const getItemsFromCliente = () => {
     if (!cliente) return [];
+    const aceptaWhatsApp = cliente.whatsapp_opt_in === true || cliente.whatsapp_opt_in === 1 || cliente.whatsapp_opt_in === "1" || cliente.whatsapp_opt_in === "true";
     
     return [
       { icon: <PersonIcon />, label: "NOMBRE COMPLETO", value: `${cliente.nombre || ''} ${cliente.apellido || cliente.apellidos || ''}`.trim() },
       { icon: <PhoneIcon />, label: "TELÉFONO", value: cliente.telefono || cliente.numero_de_telefono || "—" },
+      { icon: <PhoneIcon />, label: "AVISOS POR WHATSAPP", value: aceptaWhatsApp ? "Sí, acepta recibir avisos" : "No" },
+      { icon: <PhoneIcon />, label: "TELÉFONO DE WHATSAPP", value: cliente.whatsapp_telefono || "—" },
       { icon: <EmailIcon />, label: "CORREO", value: cliente.correo || "—" },
       { icon: <HomeIcon />, label: "DOMICILIO", value: cliente.domicilio || "—" },
       { icon: <BadgeIcon />, label: "CURP", value: cliente.curp || "—" },

@@ -66,7 +66,7 @@ const Sidebar = ({ open, onClose }) => {
         )}
 
         {/* CATÁLOGOS */}
-        {(tieneAlguno("clientes", "empleados", "bienes", "coberturas", "perfiles") || puedeConfigurarSiniestros) && (
+        {(tieneAlguno("clientes", "empleados", "bienes", "coberturas", "perfiles") || puedeConfigurarSiniestros || tienePermiso("gsea.folios")) && (
           <div className="menu-section" data-tour="menu-catalogos">
             <div className="menu-section-title" onClick={() => toggleMenu("catalogos")}>
               <span><GroupIcon /> Catálogos</span>
@@ -79,6 +79,7 @@ const Sidebar = ({ open, onClose }) => {
               {tiene("coberturas") && <NavLink to="/admin/coberturas" className="submenu-item" data-tour="menu-coberturas" onClick={onClose}>Coberturas</NavLink>}
               {puedeConfigurarSiniestros && <NavLink to="/admin/configuracion-siniestros" className="submenu-item" data-tour="menu-config-siniestros" onClick={onClose}>Config. siniestros</NavLink>}
               {tiene("perfiles")   && <NavLink to="/admin/perfiles"   className="submenu-item" data-tour="menu-perfiles" onClick={onClose}>Perfiles</NavLink>}
+              {tienePermiso("gsea.folios") && <NavLink to="/admin/folios-gsea" className="submenu-item" data-tour="menu-folios-gsea" onClick={onClose}>Folios G-SEA</NavLink>}
             </div>
           </div>
         )}

@@ -140,6 +140,8 @@ const FORM_VACIO = {
   tipo_identificacion: "ine",
   numero_identificacion: "",
   telefono_alternativo: "",
+  whatsapp_opt_in: false,
+  whatsapp_telefono: "",
   municipio: "",
   estado: "",
   codigo_postal: "",
@@ -329,7 +331,13 @@ const Clientes = () => {
   }, [cargarClientes]);
 
   const handleInputChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+    const { name, type, checked, value } = e.target;
+    const nextValue = type === "checkbox"
+      ? checked
+      : name === "whatsapp_telefono"
+        ? value.replace(/\D/g, "").slice(0, 10)
+        : value;
+    setFormData((actual) => ({ ...actual, [name]: nextValue }));
   };
 
   const handleNuevoCliente = () => {
@@ -355,6 +363,8 @@ const Clientes = () => {
       tipo_identificacion: cliente.tipo_identificacion || "ine",
       numero_identificacion: cliente.numero_identificacion || "",
       telefono_alternativo: cliente.telefono_alternativo || "",
+      whatsapp_opt_in: cliente.whatsapp_opt_in === true || cliente.whatsapp_opt_in === 1 || cliente.whatsapp_opt_in === "1" || cliente.whatsapp_opt_in === "true",
+      whatsapp_telefono: cliente.whatsapp_telefono || "",
       municipio: cliente.municipio || "",
       estado: cliente.estado || "",
       codigo_postal: cliente.codigo_postal || "",
@@ -397,10 +407,17 @@ const Clientes = () => {
       return;
     }
 
+    if (formData.whatsapp_opt_in && !/^\d{10}$/.test(formData.whatsapp_telefono)) {
+      mostrarAviso("error", "Teléfono de WhatsApp inválido", "Ingresa un teléfono de WhatsApp de exactamente 10 dígitos.");
+      return;
+    }
+
     const clienteData = {
       ...formData,
       nacionalidad: formData.nacionalidad || "Mexicana",
       telefono_alternativo: formData.telefono_alternativo || null,
+      whatsapp_opt_in: Boolean(formData.whatsapp_opt_in),
+      whatsapp_telefono: formData.whatsapp_telefono || null,
       estatus: formData.estatus || "activo",
     };
 
@@ -577,6 +594,37 @@ const Clientes = () => {
         onChange={handleInputChange}
       >
         <Seccion items={FORM_CAMPOS} formData={formData} onChange={handleInputChange} />
+        <div style={{ marginBottom: 24 }}>
+          <div className="balam-section-title" style={{ marginBottom: 14 }}>WhatsApp</div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "16px 20px" }}>
+            <label htmlFor="cli-whatsapp_opt_in" style={{ ...ESTILO_LABEL, display: "flex", alignItems: "center", gap: 8, cursor: "pointer", textTransform: "none" }}>
+              <input
+                id="cli-whatsapp_opt_in"
+                name="whatsapp_opt_in"
+                type="checkbox"
+                checked={Boolean(formData.whatsapp_opt_in)}
+                onChange={handleInputChange}
+              />
+              Acepta recibir avisos por WhatsApp
+            </label>
+            <div>
+              <label htmlFor="cli-whatsapp_telefono" style={ESTILO_LABEL}>Teléfono de WhatsApp</label>
+              <input
+                id="cli-whatsapp_telefono"
+                name="whatsapp_telefono"
+                type="tel"
+                inputMode="numeric"
+                maxLength={10}
+                pattern="[0-9]{10}"
+                value={formData.whatsapp_telefono}
+                onChange={handleInputChange}
+                disabled={!formData.whatsapp_opt_in}
+                placeholder="10 dígitos"
+                style={ESTILO_INPUT}
+              />
+            </div>
+          </div>
+        </div>
       </EditModal>
 
       <ConfirmDeleteModal

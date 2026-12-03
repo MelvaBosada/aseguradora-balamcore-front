@@ -37,7 +37,7 @@ export const PermisosProvider = ({ children }) => {
 
   const refrescarPermisos = useCallback(async () => {
     const usuarioActual = leer("usuario", {});
-    if (!usuarioActual.id_rol || !localStorage.getItem("token")) return;
+    if (usuarioActual.es_superadmin || !usuarioActual.id_rol || !localStorage.getItem("token")) return;
 
     try {
       const res = await axios.get(
