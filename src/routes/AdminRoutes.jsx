@@ -28,6 +28,8 @@ import HistorialPagos from "../pages/admin/HistorialPagos";
 import Papelera from "../pages/admin/Papelera";
 import Perfil from "../pages/admin/Perfil";
 
+
+
 // Atajo: envuelve una página con el guard de su permiso
 const protegida = (permiso, Pagina) => (
   <RutaPermiso permiso={permiso}>
